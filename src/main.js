@@ -220,4 +220,4 @@ setInterval(() => { if ($('done').open) $('rest').textContent = clock(timer.rest
 renderCatalog();
 renderCustom();
 document.fonts.ready.then(renderCustom);
-if (import.meta.env.PROD) navigator.serviceWorker?.register(`${base}sw.js`);
+if (import.meta.env.PROD && !window.Capacitor?.isNativePlatform()) navigator.serviceWorker?.register(`${base}sw.js`);

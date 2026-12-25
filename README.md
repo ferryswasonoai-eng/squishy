@@ -28,4 +28,13 @@ Kamera hanya aktif lewat HTTPS (atau localhost). Unggah `dist/` ke hosting stati
 
 - Tidak ada unggah foto: foto orang nyata sengaja tidak bisa dijadikan squishy.
 - Batas waktu disimpan di browser; menghapus data situs akan meresetnya.
-- Belum ada paket APK/Play Store.
+- APK yang dihasilkan bertanda tangan debug; belum untuk Play Store.
+
+## Membuat APK (debug)
+
+Butuh Node.js 22+, JDK 21, dan Android SDK (platform 36).
+
+```bash
+npm install
+npm run apk   # hasil: android/app/build/outputs/apk/debug/app-debug.apk
+```
