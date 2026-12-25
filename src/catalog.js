@@ -1,0 +1,31 @@
+// 20 visual bawaan. Semua gambar digambar sendiri (bukan salinan produk merek).
+// [id, nama, bentuk, warna, detail, wajah]
+const rows = [
+  ['bao-blue', 'Bao Biru', 'dumpling', '#3f9df0', 'pleats', 'happy'],
+  ['bao-white', 'Bao Susu', 'dumpling', '#fbf7ee', 'pleats', 'happy'],
+  ['bao-purple', 'Bao Ubi', 'dumpling', '#b48be8', 'pleats', 'happy'],
+  ['bao-pink', 'Bao Stroberi', 'dumpling', '#ff8fc7', 'pleats', 'happy'],
+  ['bao-green', 'Bao Pandan', 'dumpling', '#8fdd63', 'pleats', 'happy'],
+  ['bao-red', 'Bao Merah', 'dumpling', '#f2464b', 'pleats', 'happy'],
+  ['butter', 'Butter Stick', 'block', '#ffe27a', 'wrap', 'sleepy'],
+  ['bread', 'Roti Tawar', 'bread', '#f4c27a', 'crust', 'happy'],
+  ['cheese', 'Keju Bolong', 'block', '#ffc83d', 'holes', 'wink'],
+  ['cube', 'Nice Cube', 'cube', '#5fd6d0', 'gloss', 'happy'],
+  ['gumdrop', 'Gumdrop', 'gumdrop', '#ff7a45', 'sugar', 'wink'],
+  ['mochi', 'Mochi', 'mochi', '#ffd9e6', 'powder', 'sleepy'],
+  ['globble', 'Bola Lengket', 'round', '#4cd964', 'gloss', 'wow'],
+  ['paw', 'Cakar Kucing', 'round', '#fff0e6', 'paw', 'none'],
+  ['cat', 'Kucing', 'cat', '#ffb066', 'whisker', 'happy'],
+  ['bear', 'Beruang', 'bear', '#b98259', 'muzzle', 'happy'],
+  ['peach', 'Persik', 'peach', '#ff9e8a', 'leaf', 'happy'],
+  ['donut', 'Donat', 'round', '#f59ac1', 'sprinkles', 'happy'],
+  ['star', 'Bintang', 'star', '#ffd23f', 'gloss', 'wow'],
+  ['cloud', 'Awan', 'cloud', '#bfe3ff', 'gloss', 'sleepy'],
+];
+
+export const CATALOG = rows.map(([id, name, shape, color, detail, face]) => ({ id, name, shape, color, detail, face }));
+
+export const SHAPES = ['dumpling', 'round', 'mochi', 'cube', 'block', 'bread', 'gumdrop', 'peach', 'cat', 'bear', 'star', 'cloud'];
+export const FACES = ['happy', 'wink', 'sleepy', 'wow', 'grumpy', 'smug'];
+export const DETAILS = ['pleats', 'gloss', 'sprinkles', 'holes', 'glasses', 'mustache', 'whisker'];
+export const COLORS = ['#3f9df0', '#ff8fc7', '#8fdd63', '#b48be8', '#f2464b', '#ffc83d', '#fbf7ee', '#5fd6d0', '#ff7a45', '#9aa4b2'];

@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createBody, stepBody } from '../src/softbody.js';
+import { closure, readHands } from '../src/hand.js';
+import { createTimer, PLAY_MS, REST_MS, clock } from '../src/timer.js';
+import { CATALOG, SHAPES } from '../src/catalog.js';
+
+const width = (b) => Math.max(...b.points.map((p) => p.x)) - Math.min(...b.points.map((p) => p.x));
+const run = (b, input, n = 240) => { for (let i = 0; i < n; i++) stepBody(b, input); return b; };
+const hand = (tipDistance) => {
+  const lm = Array.from({ length: 21 }, () => ({ x: 0, y: 0 }));
+  lm[9] = { x: 0, y: -1 };
+  for (const i of [8, 12, 16, 20]) lm[i] = { x: 0, y: -1 - tipDistance };
+  lm[4] = { x: 2, y: -1 };
+  return lm;
+};
+
+test('20 visual dengan id unik dan bentuk valid', () => {
+  assert.equal(new Set(CATALOG.map((c) => c.id)).size, 20);
+  CATALOG.forEach((c) => assert.ok(SHAPES.includes(c.shape), c.shape));
+});
+
+test('diremas memendek, dilepas kembali ke bentuk asal', () => {
+  const b = createBody('round', 0, 0, 100);
+  run(b, { cx: 0, cy: 0, R: 100, squeeze: 1, axis: 0 });
+  assert.ok(width(b) < 130, `${width(b)}`);
+  run(b, { cx: 0, cy: 0, R: 100 }, 600);
+  assert.ok(Math.abs(width(b) - 200) < 4, `${width(b)}`);
+});
+
+test('simulasi stabil untuk semua bentuk dengan jari menekan', () => {
+  for (const shape of SHAPES) {
+    const b = run(createBody(shape, 0, 0, 100), { cx: 0, cy: 0, R: 100, squeeze: 1, axis: 1, fingers: [{ x: 10, y: 0 }, { x: 0, y: -60 }] }, 1200);
+    assert.ok(b.points.every((p) => Math.hypot(p.x, p.y) < 300), shape);
+  }
+});
+
+test('telapak terbuka = 0, mengepal = 1', () => {
+  assert.equal(closure(hand(1.2)), 0);
+  assert.equal(closure(hand(0.3)), 1);
+});
+
+test('tanpa tangan = null; dua tangan berdekatan = remasan', () => {
+  assert.equal(readHands([], 100), null);
+  const at = (x) => ({ points: hand(1.2).map((p) => ({ x: p.x + x, y: p.y })) });
+  assert.equal(readHands([at(0), at(120)], 100).squeeze, 1);
+});
+
+test('batas 10 menit bertahan saat dimuat ulang, reset setelah istirahat', () => {
+  const data = {};
+  const store = { getItem: (k) => data[k] ?? null, setItem: (k, v) => { data[k] = v; } };
+  let now = 1000;
+  createTimer(store, () => now).spend(60_000);
+  assert.equal(createTimer(store, () => now).left, PLAY_MS - 60_000);
+  assert.equal(createTimer(store, () => now).spend(PLAY_MS), 0);
+  assert.equal(createTimer(store, () => now).restLeft, REST_MS);
+  now += REST_MS;
+  assert.equal(createTimer(store, () => now).left, PLAY_MS);
+  assert.equal(clock(PLAY_MS), '10:00');
+});

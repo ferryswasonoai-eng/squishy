@@ -1,1 +1,31 @@
-# squishy
+# squeeezzz
+
+Squishy virtual yang diremas dengan gerakan tangan di depan kamera. Web app (PWA) yang bisa dipasang di Android.
+
+- 20 visual bawaan + pembuat squishy sendiri (bentuk, warna, wajah, hiasan, nama samaran)
+- Pelacakan 1–2 tangan dengan MediaPipe Hand Landmarker, diproses di perangkat
+- Cadangan sentuh/mouse bila kamera tidak tersedia
+- Sesi 10 menit, lalu istirahat 5 menit (`src/timer.js`)
+
+## Menjalankan
+
+Butuh Node.js 20.19+ atau 22.12+.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test
+npm run build    # hasil di dist/
+```
+
+`dev` dan `build` otomatis mengunduh model tangan (±8 MB) ke `public/vendor/`.
+
+## Memasang di Android
+
+Kamera hanya aktif lewat HTTPS (atau localhost). Unggah `dist/` ke hosting statis HTTPS, buka di Chrome Android, lalu menu ⋮ → **Tambahkan ke layar utama / Instal aplikasi**.
+
+## Batasan
+
+- Tidak ada unggah foto: foto orang nyata sengaja tidak bisa dijadikan squishy.
+- Batas waktu disimpan di browser; menghapus data situs akan meresetnya.
+- Belum ada paket APK/Play Store.
