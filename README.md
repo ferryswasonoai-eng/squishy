@@ -38,3 +38,7 @@ Butuh Node.js 22+, JDK 21, dan Android SDK (platform 36).
 npm install
 npm run apk   # hasil: android/app/build/outputs/apk/debug/app-debug.apk
 ```
+
+## Kredit
+
+- Suara remas: `public/sounds/squish.mp3`, diolah (mono, 24 kHz, normalisasi, fade) dari berkas "so-slimy" (`freesound_community-so-slimy-46602.mp3`) yang diberikan pemilik aplikasi. Berkas itu tidak memuat metadata lisensi; sumber aslinya (Freesound/Pixabay, pengunggah "freesound_community") perlu dicek lisensinya sebelum rilis ke Play Store.
