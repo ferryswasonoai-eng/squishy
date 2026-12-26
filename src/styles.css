@@ -69,3 +69,9 @@ dialog::backdrop { background: rgba(60,50,120,.25); backdrop-filter: blur(6px); 
 #grip { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #tag { position: absolute; left: 0; top: 0; padding: 4px 14px; border-radius: 20px; background: rgba(255,255,255,.8); font-weight: 700; }
 #tag:empty { display: none; }
+
+#photo { margin: 10px 0 4px; text-align: left; }
+#photoBtn, #photoClear { padding: 10px 16px; border-radius: 14px; font-weight: 700; background: var(--glass); border: var(--edge); box-shadow: var(--soft); }
+#photoClear { margin-left: 8px; }
+#photoAdj input[type=range] { padding: 0; }
+#photo .note { margin-top: 6px; }
