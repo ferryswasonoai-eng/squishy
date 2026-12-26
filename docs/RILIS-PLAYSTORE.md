@@ -21,7 +21,7 @@ Perlu tindakan: pindai APK/AAB final di Play Console (pra-peluncuran otomatis) d
 | Font Fredoka | SIL OFL 1.1 | Boleh dibundel; teks lisensi dibundel |
 | Capacitor, AndroidX | MIT / Apache-2.0 | Boleh |
 | Suara remas "So slimy!" (freesound_community, Pixabay) | [Pixabay Content License](https://pixabay.com/service/license-summary/): tanpa atribusi, boleh dimodifikasi; dilarang dijual/didistribusikan tersendiri dalam bentuk yang sama, dan dilarang dipakai sebagai bagian merek dagang | Boleh dipakai di dalam app (sudah diolah). Teks lisensi ringkasan tidak menyebut "komersial" secara eksplisit; hanya Terms of Service yang mengikat. **Tolong simpan bukti unduhan (halaman Pixabay) dan baca ToS lengkap.** |
-| Ikon, ilustrasi, bentuk squishy | Karya sendiri (digambar lewat kode/Claude atas arahan pemilik) | Aman dari pihak ketiga; kepemilikan hak cipta karya hasil AI berbeda antar yurisdiksi |
+| Ikon, ilustrasi, bentuk squishy | Karya sendiri (README: "digambar sendiri"; ikon bukan bawaan Capacitor) | Aman dari pihak ketiga. Bila dibuat dengan bantuan AI, status hak cipta berbeda antar yurisdiksi: simpan bukti proses pembuatan |
 | "Gel Pink" | "Ditiru dari rekaman milik pengguna" (komentar di `catalog.js`) | **Risiko trade dress/merek** bila meniru produk nyata. Pastikan hanya terinspirasi, bukan salinan |
 | Nama katalog ("Nice Cube", "Globble"/id `globble`, "Pop-it ...", "Butter Stick") | Belum diverifikasi apakah merek terdaftar | **Perlu dicek di PDKI (pdki.dgip.go.id) / USPTO**; aman: ganti ke nama generik Indonesia |
 | Nama "squiz" | Belum diverifikasi | Cek PDKI dan Play Store untuk bentrok nama |
@@ -33,7 +33,7 @@ Perlu tindakan: pindai APK/AAB final di Play Console (pra-peluncuran otomatis) d
 - **Target audience**: aplikasi berlabel "SEMUA UMUR". Jika anak-anak termasuk sasaran, berlaku **Families Policy** (batasan izin kamera, SDK, iklan). Putuskan: pilih audiens 13+ atau penuhi Families Policy.
 - Format **AAB** (bukan APK debug), tanda tangan rilis + Play App Signing, `versionCode` naik tiap rilis (sekarang 6, `versionName` 2.2). Keystore harus dari Ferry; jangan masuk repo.
 - Konten rating (IARC), ikon 512, feature graphic, screenshot, deskripsi, kategori.
-- Akun developer baru (pribadi) perlu uji tertutup 12 penguji / 14 hari sebelum produksi.
+- Akun developer pribadi baru mungkin diwajibkan uji tertutup (jumlah penguji dan lama hari belum saya verifikasi; cek Play Console Help "app testing requirements").
 
 ## 4. Pembaruan konten tanpa instal ulang
 Yang dipakai: **data saja** (daftar squishy baru), bukan kode. Alasan: kebijakan [Device and Network Abuse](https://support.google.com/googleplay/android-developer/answer/16273414) melarang aplikasi mengubah/memperbarui dirinya selain lewat Google Play dan mengunduh kode eksekusi; data murni aman.
