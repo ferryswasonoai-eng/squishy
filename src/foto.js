@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { glassMaterial } from './scene3d.js';
+import { renderDecal } from './photo.js';
 
 const $ = (id) => document.getElementById(id);
 const COLORS = ['#ff8fc7', '#3f9df0', '#8fdd63', '#fbf7ee', '#b48be8', '#ffb347'];
@@ -13,7 +14,6 @@ const state = { img: null, color: COLORS[0] };
 const SIZE = 512; // resolusi tekstur sablon
 const src = $('src'), sg = src.getContext('2d');
 const decal = document.createElement('canvas'); decal.width = decal.height = SIZE;
-const dg = decal.getContext('2d');
 const tex = new THREE.CanvasTexture(decal);
 tex.colorSpace = THREE.SRGBColorSpace;
 tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -34,20 +34,7 @@ function demoFace() { // ilustrasi berwarna, bukan foto orang
 }
 
 function buildDecal() {
-  const img = state.img;
-  const z = +$('zoom').value, s = Math.min(img.width, img.height) / z;
-  const cx = img.width / 2 + (+$('px').value) * (img.width - s) / 2;
-  const cy = img.height / 2 + (+$('py').value) * (img.height - s) / 2;
-  dg.clearRect(0, 0, SIZE, SIZE);
-  dg.globalCompositeOperation = 'source-over';
-  dg.drawImage(img, cx - s / 2, cy - s / 2, s, s, 0, 0, SIZE, SIZE);
-  // Oval wajah: tepi memudar ke transparan agar tampak sablon, bukan stiker persegi.
-  dg.globalCompositeOperation = 'destination-in';
-  const r = dg.createRadialGradient(SIZE / 2, SIZE / 2, 0, SIZE / 2, SIZE / 2, SIZE / 2);
-  r.addColorStop(0, '#000'); r.addColorStop(0.72, '#000'); r.addColorStop(0.98, '#0000');
-  dg.save(); dg.translate(SIZE / 2, SIZE / 2); dg.scale(0.78, 0.9); dg.translate(-SIZE / 2, -SIZE / 2);
-  dg.fillStyle = r; dg.fillRect(-SIZE, -SIZE, SIZE * 3, SIZE * 3); dg.restore();
-  dg.globalCompositeOperation = 'source-over';
+  renderDecal(state.img, { zoom: +$('zoom').value, px: +$('px').value, py: +$('py').value }, decal);
   tex.needsUpdate = true;
   sg.clearRect(0, 0, 128, 128); sg.drawImage(decal, 0, 0, 128, 128);
 }
