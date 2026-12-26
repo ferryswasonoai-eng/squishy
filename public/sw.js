@@ -1,5 +1,5 @@
 // Network-first, jatuh ke cache saat offline.
-const CACHE = 'squiz-v2';
+const CACHE = 'squiz-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', (e) => {

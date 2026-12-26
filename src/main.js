@@ -104,6 +104,22 @@ function fit() {
 }
 addEventListener('resize', () => session && fit());
 
+// Salinan video beresolusi kecil; saat diperbesar tampak buram, murah untuk HP.
+const frost = document.createElement('canvas');
+const frostG = frost.getContext('2d');
+function backdrop(target) {
+  if (!video.videoWidth || video.readyState < 2) return;
+  frost.width = 40;
+  frost.height = Math.max(1, Math.round(40 * video.videoHeight / video.videoWidth));
+  frostG.drawImage(video, 0, 0, frost.width, frost.height);
+  const [a, b] = toScreen([{ x: 1, y: 0 }, { x: 0, y: 1 }]); // pojok kiri-atas & kanan-bawah layar
+  target.save();
+  target.translate(b.x, a.y);
+  target.scale(-1, 1);
+  target.drawImage(frost, 0, 0, b.x - a.x, b.y - a.y);
+  target.restore();
+}
+
 // Koordinat video (0..1) -> layar, sesuai object-fit: cover dan tampilan cermin.
 function toScreen(lm) {
   const { w, h } = size();
@@ -200,7 +216,7 @@ function loop(s, now) {
   for (let t = dt; t > 0; t -= 1 / 120) stepBody(s.body, frame, Math.min(t, 1 / 120));
 
   g.clearRect(0, 0, w, h);
-  drawBody(g, s.body, s.look, s.squeeze, s.label);
+  drawBody(g, s.body, s.look, s.body.squish, s.label, backdrop);
   input.fingers.forEach((f, i) => {
     g.fillStyle = `${COLORS[i % 5]}cc`;
     g.beginPath();

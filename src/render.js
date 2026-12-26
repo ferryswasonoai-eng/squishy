@@ -6,10 +6,13 @@ export function shade(hex, amount) {
   return `rgb(${mix(n >> 16)},${mix((n >> 8) & 255)},${mix(n & 255)})`;
 }
 
+export const alpha = (hex, a, amount = 0) => shade(hex, amount).replace('rgb(', 'rgba(').replace(')', `,${a})`);
+
 const ellipse = (g, x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); };
 const line = (g, pts) => { g.beginPath(); g.moveTo(...pts[0]); g.quadraticCurveTo(...pts[1], ...pts[2]); g.stroke(); };
 
-export function drawBody(g, body, look, squeeze = 0, label = '') {
+// backdrop(g) menggambar latar yang sudah diburamkan (efek kaca buram).
+export function drawBody(g, body, look, squeeze = 0, label = '', backdrop = null) {
   const P = body.points;
   const xs = P.map((p) => p.x), ys = P.map((p) => p.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -17,41 +20,71 @@ export function drawBody(g, body, look, squeeze = 0, label = '') {
   const u = Math.min(w, h);
   const mid = (a, b) => [(a.x + b.x) / 2, (a.y + b.y) / 2];
 
+  const outline = () => {
+    g.beginPath();
+    g.moveTo(...mid(P[P.length - 1], P[0]));
+    P.forEach((p, i) => g.quadraticCurveTo(p.x, p.y, ...mid(p, P[(i + 1) % P.length])));
+    g.closePath();
+  };
+  const radial = (x, y, r0, r1, stops) => {
+    const f = g.createRadialGradient(x, y, r0, x, y, r1);
+    stops.forEach(([at, color]) => f.addColorStop(at, color));
+    return f;
+  };
+
+  // Bayangan lembut berwarna di bawah (tidak menembus badan kaca).
   g.save();
-  g.beginPath();
-  g.moveTo(...mid(P[P.length - 1], P[0]));
-  P.forEach((p, i) => g.quadraticCurveTo(p.x, p.y, ...mid(p, P[(i + 1) % P.length])));
-  g.closePath();
-  const fill = g.createRadialGradient(cx - w * 0.35, cy - h * 0.45, u * 0.1, cx, cy, Math.max(w, h) * 1.25);
-  fill.addColorStop(0, shade(look.color, 0.55));
-  fill.addColorStop(0.5, look.color);
-  fill.addColorStop(1, shade(look.color, -0.28));
-  g.fillStyle = fill;
-  g.shadowColor = 'rgba(20,20,60,.35)';
-  g.shadowBlur = u * 0.18;
-  g.shadowOffsetY = u * 0.1;
+  g.translate(cx, y1);
+  g.scale(1, 0.22);
+  g.fillStyle = radial(0, 0, 0, w, [[0, alpha(look.color, 0.45, -0.4)], [1, alpha(look.color, 0, -0.4)]]);
+  ellipse(g, 0, 0, w, w);
   g.fill();
-  g.shadowColor = 'transparent';
-  g.lineWidth = Math.max(1.5, u * 0.03);
-  g.strokeStyle = shade(look.color, -0.3);
-  g.stroke();
+  g.restore();
+
+  g.save();
+  outline();
   g.clip();
+  backdrop?.(g);
+  // Jeli tembus pandang: tengah bening, tepi pekat.
+  outline();
+  g.fillStyle = radial(cx - w * 0.2, cy - h * 0.3, u * 0.05, Math.max(w, h) * 1.3,
+    [[0, alpha(look.color, 0.6, 0.5)], [0.55, alpha(look.color, 0.82)], [1, alpha(look.color, 0.96, -0.15)]]);
+  g.fill();
+  // Pantulan cahaya dari bawah memberi kesan lunak.
+  g.fillStyle = radial(cx + w * 0.15, cy + h * 0.75, 0, u * 0.9, [[0, 'rgba(255,255,255,.45)'], [1, 'rgba(255,255,255,0)']]);
+  g.fill();
+  // Pinggiran kaca.
+  outline();
+  g.lineWidth = u * 0.16;
+  g.strokeStyle = 'rgba(255,255,255,.22)';
+  g.stroke();
 
   g.translate(cx, cy);
   details(g, look, w, h, u);
   face(g, look, w, h, u, squeeze);
 
-  g.fillStyle = 'rgba(255,255,255,.5)';
-  ellipse(g, -w * 0.45, -h * 0.5, w * 0.17, h * 0.09, -0.6);
+  g.fillStyle = 'rgba(255,255,255,.75)';
+  ellipse(g, -w * 0.45, -h * 0.52, w * 0.2, h * 0.09, -0.6);
+  g.fill();
+  ellipse(g, -w * 0.67, -h * 0.25, u * 0.045, u * 0.045);
   g.fill();
   g.restore();
+
+  outline();
+  const rim = g.createLinearGradient(x0, y0, x1, y1);
+  rim.addColorStop(0, 'rgba(255,255,255,.95)');
+  rim.addColorStop(0.5, alpha(look.color, 0.55, 0.3));
+  rim.addColorStop(1, 'rgba(255,255,255,.8)');
+  g.lineWidth = Math.max(1.5, u * 0.035);
+  g.strokeStyle = rim;
+  g.stroke();
 
   if (label) {
     g.save();
     g.font = `700 ${Math.max(14, u * 0.2)}px Fredoka, sans-serif`;
     const tw = g.measureText(label).width + u * 0.25;
     const ty = y1 + u * 0.16;
-    g.fillStyle = '#fff';
+    g.fillStyle = 'rgba(255,255,255,.72)';
     g.beginPath();
     g.roundRect(cx - tw / 2, ty - u * 0.14, tw, u * 0.28, u * 0.14);
     g.fill();

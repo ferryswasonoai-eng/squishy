@@ -1,5 +1,6 @@
 // Badan kenyal: cincin titik bermassa yang ditarik pegas ke bentuk target.
 export const N = 48;
+export const RECOVER_S = 5; // lama pulih ke bentuk semula setelah dilepas
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const superellipse = (a, sx, sy, p) =>
   (Math.abs(Math.cos(a) / sx) ** p + Math.abs(Math.sin(a) / sy) ** p) ** (-1 / p);
@@ -30,9 +31,10 @@ export function createBody(shape, x, y, R) {
   const points = Array.from({ length: N }, (_, i) => {
     const a = (i / N) * Math.PI * 2;
     const r = shapeRadius(shape, a) * R;
-    return { a, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: 0, vy: 0 };
+    // d = penyok saat ini, d0 = penyok saat mulai pulih, age = lama pulih (dtk).
+    return { a, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: 0, vy: 0, dx: 0, dy: 0, d0x: 0, d0y: 0, age: 0 };
   });
-  return { shape, points };
+  return { shape, points, squish: 0 };
 }
 
 /**
@@ -56,8 +58,24 @@ export function stepBody(body, { cx, cy, R, squeeze = 0, axis = 0, fingers = [] 
     const lx = Math.cos(p.a) * r, ly = Math.sin(p.a) * r;
     const u = (lx * c + ly * s) * along;
     const v = (-lx * s + ly * c) * across;
-    return { x: cx + u * c - v * s, y: cy + u * s + v * c };
+    // Slow-rise: penyok terbentuk seketika, lalu pulih halus selama RECOVER_S.
+    const rest = shapeRadius(body.shape, p.a) * R;
+    const wx = u * c - v * s - Math.cos(p.a) * rest;
+    const wy = u * s + v * c - Math.sin(p.a) * rest;
+    if (Math.hypot(wx, wy) >= Math.hypot(p.dx, p.dy) - 0.01 * R) {
+      p.dx = p.d0x = wx;
+      p.dy = p.d0y = wy;
+      p.age = 0;
+    } else {
+      p.age = Math.min(RECOVER_S, p.age + dt);
+      const t = p.age / RECOVER_S;
+      const keep = 1 - t * t * (3 - 2 * t);
+      p.dx = wx + (p.d0x - wx) * keep;
+      p.dy = wy + (p.d0y - wy) * keep;
+    }
+    return { x: cx + Math.cos(p.a) * rest + p.dx, y: cy + Math.sin(p.a) * rest + p.dy };
   });
+  body.squish = Math.min(1, Math.max(...P.map((p) => Math.hypot(p.dx, p.dy))) / (0.46 * R));
 
   P.forEach((p, i) => {
     const t = targets[i];

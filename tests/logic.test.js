@@ -24,7 +24,7 @@ test('diremas memendek, dilepas kembali ke bentuk asal', () => {
   const b = createBody('round', 0, 0, 100);
   run(b, { cx: 0, cy: 0, R: 100, squeeze: 1, axis: 0 });
   assert.ok(width(b) < 130, `${width(b)}`);
-  run(b, { cx: 0, cy: 0, R: 100 }, 600);
+  run(b, { cx: 0, cy: 0, R: 100 }, 120 * 6);
   assert.ok(Math.abs(width(b) - 200) < 4, `${width(b)}`);
 });
 
@@ -57,4 +57,15 @@ test('batas 10 menit bertahan saat dimuat ulang, reset setelah istirahat', () =>
   now += REST_MS;
   assert.equal(createTimer(store, () => now).left, PLAY_MS);
   assert.equal(clock(PLAY_MS), '10:00');
+});
+
+test('setelah dilepas pulih perlahan: masih penyok di 2,5 dtk, utuh sebelum 6 dtk', () => {
+  const b = run(createBody('round', 0, 0, 100), { cx: 0, cy: 0, R: 100, squeeze: 1, axis: 0 });
+  const free = { cx: 0, cy: 0, R: 100 };
+  run(b, free, 120 * 2.5);
+  assert.ok(width(b) > 130 && width(b) < 180, `${width(b)}`);
+  assert.ok(b.squish > 0.3);
+  run(b, free, 120 * 3.5);
+  assert.ok(Math.abs(width(b) - 200) < 4, `${width(b)}`);
+  assert.ok(b.squish < 0.01);
 });
