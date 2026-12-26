@@ -7,7 +7,7 @@ import { createBody, stepBody } from './softbody.js';
 import { drawBody } from './render.js';
 import { createTracker, readHands } from './hand.js';
 import { createTimer, clock } from './timer.js';
-import { squish, pop, sound } from './audio.js';
+import { squish, releaseSquish, preload, pop, sound } from './audio.js';
 import { createView3D } from './scene3d.js';
 import { drawGrip } from './grip.js';
 import { renderDecal, DECAL_EX, DECAL_EY } from './photo.js';
@@ -190,6 +190,7 @@ async function start() {
   const s = session = { count: 0, held: false, squeeze: 0, hands: null, last: 0, videoTime: -1 };
   s.look = tab === 'make' ? { ...custom } : selected;
   s.label = tab === 'make' ? $('label').value.trim() : '';
+  preload();
   $('home').hidden = true;
   $('play').hidden = false;
   fit();
@@ -218,6 +219,7 @@ async function start() {
 }
 
 function stop() {
+  releaseSquish();
   session = null;
   pointer = null;
   video.srcObject?.getTracks().forEach((t) => t.stop());
@@ -272,7 +274,7 @@ function loop(s, now) {
   s.squeeze += (input.squeeze - s.squeeze) * (1 - Math.exp(-18 * dt));
 
   if (s.look.detail !== 'popit' && !s.held && s.squeeze > 0.55) { s.held = true; s.count++; squish(s.squeeze); }
-  else if (s.held && s.squeeze < 0.3) s.held = false;
+  else if (s.held && s.squeeze < 0.3) { s.held = false; releaseSquish(); }
 
   if (view) {
     const res = view.frame({ cx: s.cx, cy: s.cy, R: s.R, squeeze: s.squeeze, axis: s.axis, fingers: input.fingers, tap: !!pointer, dt: Math.min(elapsed, 0.2), video });
