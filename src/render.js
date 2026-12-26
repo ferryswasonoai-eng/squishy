@@ -1,3 +1,5 @@
+import { popLayout } from './softbody.js';
+
 const INK = '#2b2233';
 
 export function shade(hex, amount) {
@@ -60,7 +62,7 @@ export function drawBody(g, body, look, squeeze = 0, label = '', backdrop = null
   g.stroke();
 
   g.translate(cx, cy);
-  details(g, look, w, h, u);
+  details(g, look, w, h, u, body.shape);
   face(g, look, w, h, u, squeeze);
 
   g.fillStyle = 'rgba(255,255,255,.75)';
@@ -96,7 +98,7 @@ export function drawBody(g, body, look, squeeze = 0, label = '', backdrop = null
   }
 }
 
-function details(g, { detail, color }, w, h, u) {
+function details(g, { detail, color }, w, h, u) { // arguments[4] = bentuk
   g.lineCap = 'round';
   g.lineWidth = u * 0.045;
   g.strokeStyle = shade(color, -0.22);
@@ -120,6 +122,30 @@ function details(g, { detail, color }, w, h, u) {
     g.strokeStyle = shade(color, -0.3);
     ellipse(g, 0, 0, w * 1.02, h * 1.02);
     g.stroke();
+  } else if (detail === 'seeds') {
+    g.fillStyle = '#ffe27a';
+    for (const [x, y] of dots) { ellipse(g, x * w * 0.9, y * h * 0.9, u * 0.035, u * 0.055); g.fill(); }
+    g.fillStyle = '#3fae49';
+    for (const a of [-1, 0, 1]) { ellipse(g, a * w * 0.25, -h * 0.82, u * 0.2, u * 0.08, a * 0.6); g.fill(); }
+  } else if (detail === 'crown') {
+    g.fillStyle = '#3fae49';
+    for (const a of [-1, 0, 1]) { ellipse(g, a * w * 0.18, -h * 0.82, u * 0.07, u * 0.24, a * 0.55); g.fill(); }
+  } else if (detail === 'pit') {
+    g.fillStyle = '#8a5a34';
+    ellipse(g, 0, h * 0.45, u * 0.3, u * 0.3);
+    g.fill();
+  } else if (detail === 'beads') {
+    const c = ['#fff', '#ffd23f', '#ff5fa2', '#5fd6d0'];
+    dots.forEach(([x, y], i) => { g.fillStyle = c[i % 4]; ellipse(g, x * w * 0.8, y * h * 0.8, u * 0.1, u * 0.1); g.fill(); });
+  } else if (detail === 'popit') {
+    const shapeId = arguments[4];
+    const hues = ['#ef3340', '#ff8a1f', '#ffd21f', '#4cc94a', '#2f9df0', '#9b5de5'];
+    for (const d of popLayout(shapeId)) {
+      g.fillStyle = shapeId === 'icecream' ? hues[d.row % 6] : shade(color, 0.25);
+      ellipse(g, d.x * u, d.y * u, u * 0.13, u * 0.13);
+      g.fill();
+      g.stroke();
+    }
   } else if (detail === 'leaf') {
     g.fillStyle = '#57b84a';
     ellipse(g, w * 0.2, -h * 0.82, u * 0.22, u * 0.1, -0.5);

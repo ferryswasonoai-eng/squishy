@@ -1,0 +1,79 @@
+// Geometri 3D tiap bentuk (satuan R, y ke atas, muka menghadap +z).
+import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { shapeRadius } from './softbody.js';
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+// Jarak terjauh dari pusat ke gugusan bola sepanjang arah n.
+const GRAPES = (() => {
+  const balls = [[0, 0, 0, 0.72]];
+  for (let i = 0; i < 38; i++) {
+    const y = 1 - (2 * (i + 0.5)) / 38, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+    balls.push([Math.cos(a) * r * 0.74 * (0.8 + 0.2 * (y + 1) / 2), y * 0.86, Math.sin(a) * r * 0.62, 0.27]);
+  }
+  return balls;
+})();
+function grapeRadius(n) {
+  let best = 0;
+  for (const [x, y, z, r] of GRAPES) {
+    const b = n.x * x + n.y * y + n.z * z;
+    const disc = b * b - (x * x + y * y + z * z - r * r);
+    if (disc > 0) best = Math.max(best, b + Math.sqrt(disc));
+  }
+  return best;
+}
+
+function radius(shape, n) {
+  // Garis luar 2D (bidang xy) dipakai juga untuk 3D agar serupa dengan thumbnail.
+  const planar = Math.hypot(n.x, n.y);
+  const outline = shapeRadius(shape, Math.atan2(-n.y, n.x));
+  const depth = { mochi: 0.85, cube: 0.9, block: 0.6, bread: 0.62, cat: 0.82, bear: 0.82, star: 0.5, cloud: 0.7, avocado: 0.7, banana: 0.5, carrot: 0.6, strawberry: 0.85 }[shape] || 0.95;
+  const p = ['cube', 'block', 'bread'].includes(shape) ? 4 : 2;
+  let r = (Math.abs(planar / outline) ** p + Math.abs(n.z / depth) ** p) ** (-1 / p);
+  const az = Math.atan2(n.x, n.z);
+  if (shape === 'grape') r = grapeRadius(n);
+  else if (shape === 'dumpling') r *= 1 + 0.075 * smooth(0.45, 0.9, n.y) * (1 - smooth(0.96, 1, n.y)) * Math.cos(11 * az + n.y * 5) + 0.1 * smooth(0.94, 1, n.y);
+  else if (shape === 'pineapple') r *= 1 + 0.045 * Math.abs(Math.sin(5 * az + 7 * n.y) * Math.sin(5 * az - 7 * n.y));
+  else if (shape === 'strawberry') r *= 1 - 0.035 * Math.max(0, Math.sin(8 * az) * Math.sin(13 * n.y)) ** 3;
+  return r;
+}
+
+export function bodyGeometry(look) {
+  let g;
+  if (look.id === 'donut') g = new THREE.TorusGeometry(0.66, 0.4, 64, 140);
+  else {
+    const ico = new THREE.IcosahedronGeometry(1, 30);
+    ico.deleteAttribute('normal');
+    ico.deleteAttribute('uv');
+    g = mergeVertices(ico);
+    const p = g.attributes.position, n = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      n.fromBufferAttribute(p, i).normalize();
+      const r = radius(look.shape, n);
+      const bend = look.shape === 'banana' ? 0.28 * (n.x * r) ** 2 - 0.15 : 0;
+      p.setXYZ(i, n.x * r, n.y * r + bend, n.z * r);
+      if (look.detail === 'holes') {
+        const hole = Math.max(0, Math.sin(n.x * 7) * Math.sin(n.y * 8 + 1) * Math.sin(n.z * 7 + 2) - 0.25);
+        p.setXYZ(i, p.getX(i) * (1 - 0.4 * hole), p.getY(i) * (1 - 0.4 * hole), p.getZ(i) * (1 - 0.4 * hole));
+      }
+    }
+  }
+  // Warna per vertex untuk kulit roti, bungkus mentega, dan lapisan gula donat.
+  const p = g.attributes.position;
+  const colors = new Float32Array(p.count * 3);
+  const main = new THREE.Color(look.color);
+  const tint = main.clone().lerp(new THREE.Color('#ffffff'), 0.18); // lebih bening
+  const crust = new THREE.Color('#b5722f'), wrap = new THREE.Color('#2f8fe8'), dough = new THREE.Color('#e8b15c');
+  for (let i = 0; i < p.count; i++) {
+    let c = tint;
+    if (look.detail === 'crust' && Math.abs(p.getZ(i)) < 0.42) c = crust;
+    if (look.detail === 'wrap' && p.getX(i) > 0.45 && p.getX(i) < 0.85) c = wrap;
+    if (look.id === 'donut' && p.getZ(i) < 0.02 + 0.07 * Math.sin(Math.atan2(p.getY(i), p.getX(i)) * 9)) c = dough;
+    c.toArray(colors, i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  g.computeVertexNormals();
+  return g;
+}

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBody, stepBody } from '../src/softbody.js';
+import { createBody, stepBody, popLayout } from '../src/softbody.js';
+import { createSoft, deform } from '../src/deform3d.js';
 import { closure, readHands } from '../src/hand.js';
 import { createTimer, PLAY_MS, REST_MS, clock } from '../src/timer.js';
 import { CATALOG, SHAPES } from '../src/catalog.js';
@@ -15,9 +16,12 @@ const hand = (tipDistance) => {
   return lm;
 };
 
-test('20 visual dengan id unik dan bentuk valid', () => {
-  assert.equal(new Set(CATALOG.map((c) => c.id)).size, 20);
-  CATALOG.forEach((c) => assert.ok(SHAPES.includes(c.shape), c.shape));
+test('visual bawaan punya id unik; pop-it punya gelembung', () => {
+  assert.equal(new Set(CATALOG.map((c) => c.id)).size, CATALOG.length);
+  CATALOG.forEach((c) => {
+    if (c.detail === 'popit') assert.ok(popLayout(c.shape).length >= 12, c.shape);
+    else assert.ok(SHAPES.includes(c.shape), c.shape);
+  });
 });
 
 test('diremas memendek, dilepas kembali ke bentuk asal', () => {
@@ -68,4 +72,16 @@ test('setelah dilepas pulih perlahan: masih penyok di 2,5 dtk, utuh sebelum 6 dt
   run(b, free, 120 * 3.5);
   assert.ok(Math.abs(width(b) - 200) < 4, `${width(b)}`);
   assert.ok(b.squish < 0.01);
+});
+
+test('3D: diremas memendek, masih penyok di 2,5 dtk, utuh setelah 6 dtk', () => {
+  const base = Float32Array.from([1, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0, 1]);
+  const soft = createSoft(base), out = new Float32Array(base.length);
+  const go = (input, seconds) => { for (let i = 0; i < seconds * 60; i++) deform(soft, input, 1 / 60, out); };
+  go({ squeeze: 1 }, 2);
+  assert.ok(out[0] - out[3] < 1.3, `${out[0] - out[3]}`);
+  go({}, 2.5);
+  assert.ok(out[0] - out[3] < 1.85 && soft.squish > 0.3);
+  go({}, 4);
+  assert.ok(Math.abs(out[0] - out[3] - 2) < 0.03, `${out[0] - out[3]}`);
 });

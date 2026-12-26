@@ -7,7 +7,8 @@ import { createBody, stepBody } from './softbody.js';
 import { drawBody } from './render.js';
 import { createTracker, readHands } from './hand.js';
 import { createTimer, clock } from './timer.js';
-import { squish, sound } from './audio.js';
+import { squish, pop, sound } from './audio.js';
+import { createView3D } from './scene3d.js';
 
 const $ = (id) => document.getElementById(id);
 const base = import.meta.env.BASE_URL;
@@ -16,6 +17,7 @@ const custom = { id: 'custom', shape: 'dumpling', color: COLORS[0], face: 'happy
 const NAMES = {
   dumpling: 'Bakpao', round: 'Bulat', mochi: 'Mochi', cube: 'Kubus', block: 'Balok', bread: 'Roti', gumdrop: 'Permen', peach: 'Persik', cat: 'Kucing', bear: 'Beruang', star: 'Bintang', cloud: 'Awan',
   happy: 'Senyum', wink: 'Kedip', sleepy: 'Ngantuk', wow: 'Kaget', grumpy: 'Cemberut', smug: 'Sok tahu',
+  grape: 'Anggur', strawberry: 'Stroberi', pineapple: 'Nanas', avocado: 'Alpukat', carrot: 'Wortel', banana: 'Pisang', beads: 'Isi manik',
   pleats: 'Lipatan bakpao', gloss: 'Mengilap', sprinkles: 'Meses', holes: 'Bolong', glasses: 'Kacamata', mustache: 'Kumis', whisker: 'Kumis kucing',
 };
 let selected = CATALOG[0];
@@ -88,7 +90,14 @@ document.querySelectorAll('nav button').forEach((b) => {
 // ---------- Bermain ----------
 const video = $('video');
 const stage = $('stage');
-const g = stage.getContext('2d');
+let view = null; // 3D; kanvas 2D dipakai hanya bila WebGL tidak tersedia
+let g = null;
+try {
+  view = createView3D(stage);
+} catch (err) {
+  console.warn(err);
+  g = stage.getContext('2d');
+}
 let session = null;
 let tracker = null;
 let pointer = null;
@@ -96,6 +105,7 @@ let pointer = null;
 const size = () => ({ w: stage.clientWidth, h: stage.clientHeight });
 
 function fit() {
+  if (view) return view.resize(size().w, size().h);
   const d = Math.min(devicePixelRatio || 1, 2);
   const { w, h } = size();
   stage.width = w * d;
@@ -144,7 +154,9 @@ async function start() {
   s.R = Math.min(w, h) * 0.25;
   s.cx = w / 2;
   s.cy = h / 2;
-  s.body = createBody(s.look.shape, s.cx, s.cy, s.R);
+  if (view) view.setLook(s.look);
+  else s.body = createBody(s.look.shape, s.cx, s.cy, s.R);
+  $('tag').textContent = view ? s.label : '';
   hud();
   requestAnimationFrame((t) => loop(s, t));
 
@@ -204,25 +216,32 @@ function loop(s, now) {
     ? { cx: s.cx, cy: s.cy, squeeze: 0.85, axis: Math.atan2(pointer.y - s.cy, pointer.x - s.cx), fingers: [pointer] }
     : s.hands || { cx: w / 2, cy: h / 2, squeeze: 0, axis: s.axis || 0, fingers: [] };
   const follow = 1 - Math.exp(-10 * dt);
-  s.cx += (input.cx - s.cx) * follow;
-  s.cy += (input.cy - s.cy) * follow;
+  // Pop-it diam di tengah agar gelembungnya bisa ditusuk jari.
+  const fixed = view && s.look.detail === 'popit';
+  s.cx += ((fixed ? w / 2 : input.cx) - s.cx) * follow;
+  s.cy += ((fixed ? h / 2 : input.cy) - s.cy) * follow;
   s.axis = input.axis;
   s.squeeze += (input.squeeze - s.squeeze) * (1 - Math.exp(-18 * dt));
 
-  if (!s.held && s.squeeze > 0.55) { s.held = true; s.count++; squish(s.squeeze); }
+  if (s.look.detail !== 'popit' && !s.held && s.squeeze > 0.55) { s.held = true; s.count++; squish(s.squeeze); }
   else if (s.held && s.squeeze < 0.3) s.held = false;
 
-  const frame = { cx: s.cx, cy: s.cy, R: s.R, squeeze: s.squeeze, axis: s.axis, fingers: input.fingers };
-  for (let t = dt; t > 0; t -= 1 / 120) stepBody(s.body, frame, Math.min(t, 1 / 120));
-
-  g.clearRect(0, 0, w, h);
-  drawBody(g, s.body, s.look, s.body.squish, s.label, backdrop);
-  input.fingers.forEach((f, i) => {
-    g.fillStyle = `${COLORS[i % 5]}cc`;
-    g.beginPath();
-    g.arc(f.x, f.y, 9, 0, Math.PI * 2);
-    g.fill();
-  });
+  if (view) {
+    const res = view.frame({ cx: s.cx, cy: s.cy, R: s.R, squeeze: s.squeeze, axis: s.axis, fingers: input.fingers, tap: !!pointer, dt, video });
+    if (res.pops) { pop(); s.count += res.pops; }
+    $('tag').style.transform = `translate(-50%, 0) translate(${s.cx}px, ${s.cy + s.R * 1.25}px)`;
+  } else {
+    const frame = { cx: s.cx, cy: s.cy, R: s.R, squeeze: s.squeeze, axis: s.axis, fingers: input.fingers };
+    for (let t = dt; t > 0; t -= 1 / 120) stepBody(s.body, frame, Math.min(t, 1 / 120));
+    g.clearRect(0, 0, w, h);
+    drawBody(g, s.body, s.look, s.body.squish, s.label, backdrop);
+    input.fingers.forEach((f, k) => {
+      g.fillStyle = `${COLORS[k % 5]}cc`;
+      g.beginPath();
+      g.arc(f.x, f.y, 9, 0, Math.PI * 2);
+      g.fill();
+    });
+  }
   hud();
   requestAnimationFrame((t) => loop(s, t));
 }

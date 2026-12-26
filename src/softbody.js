@@ -23,8 +23,30 @@ export function shapeRadius(shape, a) {
     case 'bear': return 0.95 + 0.27 * (bump(a, UP - 0.75, 0.24) + bump(a, UP + 0.75, 0.24));
     case 'star': return 0.9 + 0.28 * Math.cos(5 * (a - UP));
     case 'cloud': return superellipse(a, 1.15, 0.85, 2) * (1 + 0.09 * Math.abs(Math.sin(4 * a)) - 0.04);
+    case 'grape': return (0.93 + 0.12 * Math.abs(Math.sin(5 * (a - UP)))) * superellipse(a, 0.98, 1.1, 2);
+    case 'strawberry': return s > 0 ? superellipse(a, 0.98, 1.12, 1.6) : superellipse(a, 0.98, 0.82, 2.6);
+    case 'pineapple': return superellipse(a, 0.86, 1.14, 2.4) * (1 + 0.03 * Math.cos(14 * a));
+    case 'avocado': return s > 0 ? superellipse(a, 0.96, 0.98, 2) : superellipse(a, 0.96, 1.2, 1.6);
+    case 'carrot': return s > 0 ? superellipse(a, 0.62, 1.3, 1.25) : superellipse(a, 0.62, 0.9, 2.8);
+    case 'banana': return superellipse(a, 1.28, 0.55, 2.4);
+    case 'watermelon': return s > 0 ? superellipse(a, 1.2, 1.05, 2) : superellipse(a, 1.2, 0.36, 4);
+    case 'icecream': return (s > 0 ? superellipse(a, 0.92, 1.3, 1.3) : superellipse(a, 0.92, 1.1, 2)) * (1 + 0.04 * Math.abs(Math.sin(5 * a)));
+    case 'pineapplepop': return superellipse(a, 0.95, 1.2, 2.5);
     default: return 1;
   }
+}
+
+// Posisi gelembung pop-it (satuan R, y ke bawah), mengikuti garis luar bentuk.
+export function popLayout(shape) {
+  const domes = [];
+  const step = 0.36;
+  for (let row = -4; row <= 4; row++) {
+    for (let col = -4; col <= 4; col++) {
+      const x = col * step, y = row * step + (shape === 'watermelon' ? 0.12 : 0);
+      if (Math.hypot(x, y) < shapeRadius(shape, Math.atan2(y, x)) - 0.2) domes.push({ x, y, row: row + 4 });
+    }
+  }
+  return domes;
 }
 
 export function createBody(shape, x, y, R) {

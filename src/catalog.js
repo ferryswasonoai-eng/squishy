@@ -1,4 +1,4 @@
-// 20 visual bawaan. Semua gambar digambar sendiri (bukan salinan produk merek).
+// Visual bawaan. Semua gambar digambar sendiri (bukan salinan produk merek).
 // [id, nama, bentuk, warna, detail, wajah]
 const rows = [
   ['bao-blue', 'Bao Biru', 'dumpling', '#3f9df0', 'pleats', 'happy'],
@@ -21,11 +21,22 @@ const rows = [
   ['donut', 'Donat', 'round', '#f59ac1', 'sprinkles', 'happy'],
   ['star', 'Bintang', 'star', '#ffd23f', 'gloss', 'wow'],
   ['cloud', 'Awan', 'cloud', '#bfe3ff', 'gloss', 'sleepy'],
+  // Terinspirasi video referensi "food fidgets".
+  ['grape', 'Anggur Jeli', 'grape', '#8b3fd6', 'leaf', 'happy'],
+  ['strawberry', 'Stroberi Jeli', 'strawberry', '#ee2f45', 'seeds', 'happy'],
+  ['pineapple', 'Nanas Jeli', 'pineapple', '#c9d92f', 'crown', 'wink'],
+  ['orangegel', 'Gel Manik', 'round', '#ff9a1f', 'beads', 'none'],
+  ['avocado', 'Alpukat', 'avocado', '#9ed65a', 'pit', 'happy'],
+  ['carrot', 'Wortel Lentur', 'carrot', '#ff7a1a', 'crown', 'happy'],
+  ['banana', 'Pisang', 'banana', '#ffd92e', 'gloss', 'happy'],
+  ['pop-melon', 'Pop-it Semangka', 'watermelon', '#ef3340', 'popit', 'none'],
+  ['pop-ice', 'Pop-it Es Krim', 'icecream', '#ffe3a3', 'popit', 'none'],
+  ['pop-nanas', 'Pop-it Nanas', 'pineapplepop', '#ffd21f', 'popit', 'none'],
 ];
 
 export const CATALOG = rows.map(([id, name, shape, color, detail, face]) => ({ id, name, shape, color, detail, face }));
 
-export const SHAPES = ['dumpling', 'round', 'mochi', 'cube', 'block', 'bread', 'gumdrop', 'peach', 'cat', 'bear', 'star', 'cloud'];
+export const SHAPES = ['dumpling', 'round', 'mochi', 'cube', 'block', 'bread', 'gumdrop', 'peach', 'cat', 'bear', 'star', 'cloud', 'grape', 'strawberry', 'pineapple', 'avocado', 'carrot', 'banana'];
 export const FACES = ['happy', 'wink', 'sleepy', 'wow', 'grumpy', 'smug'];
-export const DETAILS = ['pleats', 'gloss', 'sprinkles', 'holes', 'glasses', 'mustache', 'whisker'];
+export const DETAILS = ['pleats', 'gloss', 'sprinkles', 'holes', 'glasses', 'mustache', 'whisker', 'beads'];
 export const COLORS = ['#3f9df0', '#ff8fc7', '#8fdd63', '#b48be8', '#f2464b', '#ffc83d', '#fbf7ee', '#5fd6d0', '#ff7a45', '#9aa4b2'];
