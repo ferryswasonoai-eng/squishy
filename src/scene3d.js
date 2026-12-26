@@ -318,10 +318,15 @@ export function createView3D(canvas) {
       const geometry = m.mesh.geometry;
       const position = geometry.attributes.position;
       // Gel cair kembali hampir seketika (terukur di rekaman); yang lain slow-rise 5 dtk.
-      deform(m.soft, { squeeze, axis: -axis, fingers: local, gel: m.gel, lobes: m.lobes, recover: m.lobes ? 0.3 : undefined }, dt, position.array);
-      position.needsUpdate = true;
-      geometry.computeVertexNormals();
-      for (const a of m.anchors) {
+      // Diam & sudah pulih: jaring tidak berubah, lewati deformasi + normal (hemat baterai/CPU).
+      const rest = !squeeze && !fingers.length && m.soft.s === 0 && m.soft.squish < 1e-4 && m.settled;
+      m.settled = !squeeze && !fingers.length;
+      if (!rest) {
+        deform(m.soft, { squeeze, axis: -axis, fingers: local, gel: m.gel, lobes: m.lobes, recover: m.lobes ? 0.3 : undefined }, dt, position.array);
+        position.needsUpdate = true;
+        geometry.computeVertexNormals();
+      }
+      for (const a of rest ? [] : m.anchors) {
         normal.fromBufferAttribute(geometry.attributes.normal, a.index);
         a.object.position.fromBufferAttribute(position, a.index).addScaledVector(normal, a.lift);
         if (!a.upright) a.object.quaternion.setFromUnitVectors(up, normal);
