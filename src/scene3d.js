@@ -18,7 +18,7 @@ const ball = (r, mat, sx = 1, sy = 1, sz = 1) => {
 const stroke = (points, r, mat) => new THREE.Mesh(
   new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(x, y, 0))), 16, r, 8), mat);
 
-function glassMaterial(color) {
+export function glassMaterial(color) {
   return new THREE.MeshPhysicalMaterial({
     // Gel basah: bening, warna makin pekat di bagian tebal, kilap tajam.
     vertexColors: true,
