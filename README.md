@@ -2,7 +2,7 @@
 
 Squishy virtual yang diremas dengan gerakan tangan di depan kamera. Web app (PWA) yang bisa dipasang di Android.
 
-- 30 visual bawaan, model 3D berbahan kaca saat dimainkan (thumbnail tetap 2D), termasuk pop-it + pembuat squishy sendiri (bentuk, warna, wajah, hiasan, nama samaran)
+- 31 visual bawaan, model 3D berbahan kaca saat dimainkan (thumbnail tetap 2D), termasuk pop-it + pembuat squishy sendiri (bentuk, warna, wajah, hiasan, nama samaran)
 - Pelacakan 1–2 tangan dengan MediaPipe Hand Landmarker, diproses di perangkat
 - Cadangan sentuh/mouse bila kamera tidak tersedia
 - Sesi 10 menit, lalu istirahat 5 menit (`src/timer.js`)

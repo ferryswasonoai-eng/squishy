@@ -13,7 +13,8 @@ export function createSoft(base) {
  * input: { squeeze 0..1, axis (radian, koordinat y-atas), fingers: [{x,y}] relatif pusat, gel }
  * out menerima posisi vertex baru.
  */
-export function deform(soft, { squeeze = 0, axis = 0, fingers = [], gel = false }, dt, out) {
+// lobes: benda berisi cairan menggembung jadi balon-balon bulat. recover: lama pulih (dtk).
+export function deform(soft, { squeeze = 0, axis = 0, fingers = [], gel = false, lobes = false, recover = RECOVER_S }, dt, out) {
   // Pegas kurang teredam: membal saat ditekan.
   for (let t = dt; t > 0; t -= 1 / 120) {
     const h = Math.min(t, 1 / 120);
@@ -41,20 +42,24 @@ export function deform(soft, { squeeze = 0, axis = 0, fingers = [], gel = false 
     for (const f of dents) {
       const dist = Math.hypot(px - f.x, py - f.y);
       const front = z > 0 ? 1 : 0.45;
-      radial += f.deep * front * (-Math.exp(-((dist / 0.3) ** 2)) + 0.4 * Math.exp(-(((dist - 0.52) / 0.2) ** 2)));
+      radial += (lobes ? 0.12 : 1) * f.deep * front * (-Math.exp(-((dist / 0.3) ** 2)) + 0.4 * Math.exp(-(((dist - 0.52) / 0.2) ** 2)));
     }
     // Gel menyembul membulat seperti balon di sela jari.
-    const onFace = z > 0.5 && Math.abs(x) < 0.55 && Math.abs(y) < 0.4; // wajah tidak tertutup
-    if (s > 0.05 && !onFace) {
+    // Area wajah dikecualikan secara halus (benda tanpa wajah tidak perlu).
+    const free = lobes || z <= 0 ? 1 : Math.min(1, Math.max(0, (Math.hypot(x / 0.55, y / 0.42) - 0.8) / 0.6));
+    if (s > 0.05 && free > 0) {
       const n = Math.hypot(x, y, z) || 1;
       let lump = 0;
       for (const [bx, by, bz] of BULGES) {
         const near = (x * bx + y * by + z * bz) / n;
-        if (near > 0.6) lump = Math.max(lump, Math.exp((near - 1) / 0.08));
+        lump += Math.exp((near - 1) / (lobes ? 0.14 : 0.08));
       }
       // Gel menyembul ke samping, hampir tidak di sisi yang sedang ditekan.
+      lump = Math.min(1, lump);
       const pressed = ((x * c + y * sn) / n) ** 2;
-      radial += (gel ? 0.4 : 0.22) * s * lump * (1 - 0.8 * pressed);
+      radial += free * (lobes
+        ? s * (0.52 * lump - 0.15 * (1 - lump)) * (1 - 0.6 * pressed)
+        : (gel ? 0.4 : 0.22) * s * lump * (1 - 0.8 * pressed));
     }
     radial = Math.max(-0.55, radial);
     px += (px / len) * radial;
@@ -68,8 +73,8 @@ export function deform(soft, { squeeze = 0, axis = 0, fingers = [], gel = false 
       d[i] = d0[i] = wx; d[i + 1] = d0[i + 1] = wy; d[i + 2] = d0[i + 2] = wz;
       age[k] = 0;
     } else {
-      age[k] = Math.min(RECOVER_S, age[k] + dt);
-      const t = age[k] / RECOVER_S;
+      age[k] = Math.min(recover, age[k] + dt);
+      const t = age[k] / recover;
       const keep = 1 - t * t * (3 - 2 * t);
       d[i] = wx + (d0[i] - wx) * keep;
       d[i + 1] = wy + (d0[i + 1] - wy) * keep;

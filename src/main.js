@@ -21,7 +21,7 @@ const NAMES = {
   grape: 'Anggur', strawberry: 'Stroberi', pineapple: 'Nanas', avocado: 'Alpukat', carrot: 'Wortel', banana: 'Pisang', beads: 'Isi manik',
   pleats: 'Lipatan bakpao', gloss: 'Mengilap', sprinkles: 'Meses', holes: 'Bolong', glasses: 'Kacamata', mustache: 'Kumis', whisker: 'Kumis kucing',
 };
-let selected = CATALOG[0];
+let selected = CATALOG[0]; // Gel Pink, ditiru dari rekaman asli
 let tab = 'pick';
 
 // ---------- Beranda ----------
@@ -231,13 +231,18 @@ function loop(s, now) {
   s.cx += ((fixed ? w / 2 : input.cx) - s.cx) * follow;
   s.cy += ((fixed ? h / 2 : input.cy) - s.cy) * follow;
   s.axis = input.axis;
+  // Ukuran mengikuti ukuran tangan, seperti memegang benda sungguhan.
+  if (input.palm && !fixed) {
+    const min = Math.min(w, h);
+    s.R += (Math.max(min * 0.14, Math.min(min * 0.38, input.palm * 0.67)) - s.R) * follow;
+  }
   s.squeeze += (input.squeeze - s.squeeze) * (1 - Math.exp(-18 * dt));
 
   if (s.look.detail !== 'popit' && !s.held && s.squeeze > 0.55) { s.held = true; s.count++; squish(s.squeeze); }
   else if (s.held && s.squeeze < 0.3) s.held = false;
 
   if (view) {
-    const res = view.frame({ cx: s.cx, cy: s.cy, R: s.R, squeeze: s.squeeze, axis: s.axis, fingers: input.fingers, tap: !!pointer, dt, video });
+    const res = view.frame({ cx: s.cx, cy: s.cy, R: s.R, squeeze: s.squeeze, axis: s.axis, fingers: input.fingers, tap: !!pointer, dt: Math.min(elapsed, 0.2), video });
     if (res.pops) { pop(); s.count += res.pops; }
     $('tag').style.transform = `translate(-50%, 0) translate(${s.cx}px, ${s.cy + s.R * 1.25}px)`;
   } else {
@@ -255,7 +260,7 @@ function loop(s, now) {
   // Jari muncul di depan saat menggenggam (bukan untuk pop-it atau sentuhan).
   const gripping = !pointer && s.hands && s.look.detail !== 'popit';
   drawGrip($('grip').getContext('2d'), video, gripping ? s.hands.chains : [], gripping && videoRect(),
-    Math.min(1, Math.max(0, (s.squeeze - 0.2) / 0.3)));
+    Math.min(1, Math.max(0, (s.squeeze - 0.3) / 0.08))); // tegas, tanpa bayangan tembus
   hud();
   requestAnimationFrame((t) => loop(s, t));
 }

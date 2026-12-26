@@ -40,8 +40,8 @@ test('simulasi stabil untuk semua bentuk dengan jari menekan', () => {
 });
 
 test('telapak terbuka = 0, mengepal = 1', () => {
-  assert.equal(closure(hand(1.2)), 0);
-  assert.equal(closure(hand(0.3)), 1);
+  assert.equal(closure(hand(0.4)), 0); // jangkauan 1,4: terbuka
+  assert.equal(closure(hand(-0.1)), 1); // jangkauan 0,9: menggenggam
 });
 
 test('tanpa tangan = null; dua tangan berdekatan = remasan', () => {
@@ -84,4 +84,13 @@ test('3D: diremas memendek, masih penyok di 2,5 dtk, utuh setelah 6 dtk', () => 
   assert.ok(out[0] - out[3] < 1.85 && soft.squish > 0.3);
   go({}, 4);
   assert.ok(Math.abs(out[0] - out[3] - 2) < 0.03, `${out[0] - out[3]}`);
+});
+
+test('gel cair kembali bulat dalam setengah detik', () => {
+  const base = Float32Array.from([1, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0, 1]);
+  const soft = createSoft(base), out = new Float32Array(base.length);
+  const go = (input, seconds) => { for (let i = 0; i < seconds * 60; i++) deform(soft, { lobes: true, recover: 0.3, ...input }, 1 / 60, out); };
+  go({ squeeze: 1 }, 2);
+  go({}, 0.5);
+  assert.ok(Math.abs(out[0] - out[3] - 2) < 0.05, `${out[0] - out[3]}`);
 });

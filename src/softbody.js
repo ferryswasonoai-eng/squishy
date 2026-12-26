@@ -23,6 +23,7 @@ export function shapeRadius(shape, a) {
     case 'bear': return 0.95 + 0.27 * (bump(a, UP - 0.75, 0.24) + bump(a, UP + 0.75, 0.24));
     case 'star': return 0.9 + 0.28 * Math.cos(5 * (a - UP));
     case 'cloud': return superellipse(a, 1.15, 0.85, 2) * (1 + 0.09 * Math.abs(Math.sin(4 * a)) - 0.04);
+    case 'gelball': return superellipse(a, 1.04, 0.98, 2) + 0.2 * bump(a, -UP + 0.55, 0.13);
     case 'grape': return (0.93 + 0.12 * Math.abs(Math.sin(5 * (a - UP)))) * superellipse(a, 0.98, 1.1, 2);
     case 'strawberry': return s > 0 ? superellipse(a, 0.98, 1.12, 1.6) : superellipse(a, 0.98, 0.82, 2.6);
     case 'pineapple': return superellipse(a, 0.86, 1.14, 2.4) * (1 + 0.03 * Math.cos(14 * a));

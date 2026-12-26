@@ -1,6 +1,8 @@
 // Visual bawaan. Semua gambar digambar sendiri (bukan salinan produk merek).
 // [id, nama, bentuk, warna, detail, wajah]
 const rows = [
+  // Ditiru dari rekaman gel milik pengguna.
+  ['gel-pink', 'Gel Pink', 'gelball', '#ff4f9e', 'knot', 'none'],
   ['bao-blue', 'Bao Biru', 'dumpling', '#3f9df0', 'pleats', 'happy'],
   ['bao-white', 'Bao Susu', 'dumpling', '#fbf7ee', 'pleats', 'happy'],
   ['bao-purple', 'Bao Ubi', 'dumpling', '#b48be8', 'pleats', 'happy'],
@@ -36,7 +38,7 @@ const rows = [
 
 export const CATALOG = rows.map(([id, name, shape, color, detail, face]) => ({ id, name, shape, color, detail, face }));
 
-export const SHAPES = ['dumpling', 'round', 'mochi', 'cube', 'block', 'bread', 'gumdrop', 'peach', 'cat', 'bear', 'star', 'cloud', 'grape', 'strawberry', 'pineapple', 'avocado', 'carrot', 'banana'];
+export const SHAPES = ['dumpling', 'round', 'mochi', 'cube', 'block', 'bread', 'gumdrop', 'peach', 'cat', 'bear', 'star', 'cloud', 'grape', 'strawberry', 'pineapple', 'avocado', 'carrot', 'banana', 'gelball'];
 export const FACES = ['happy', 'wink', 'sleepy', 'wow', 'grumpy', 'smug'];
 export const DETAILS = ['pleats', 'gloss', 'sprinkles', 'holes', 'glasses', 'mustache', 'whisker', 'beads'];
 export const COLORS = ['#3f9df0', '#ff8fc7', '#8fdd63', '#b48be8', '#f2464b', '#ffc83d', '#fbf7ee', '#5fd6d0', '#ff7a45', '#9aa4b2'];

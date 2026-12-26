@@ -122,6 +122,9 @@ function details(g, { detail, color }, w, h, u) { // arguments[4] = bentuk
     g.strokeStyle = shade(color, -0.3);
     ellipse(g, 0, 0, w * 1.02, h * 1.02);
     g.stroke();
+  } else if (detail === 'knot') {
+    g.fillStyle = shade(color, 0.25);
+    for (const [x, y] of [[-0.5, 0.78], [-0.36, 0.84], [-0.56, 0.62]]) { ellipse(g, x * w, y * h, u * 0.11, u * 0.11); g.fill(); }
   } else if (detail === 'seeds') {
     g.fillStyle = '#ffe27a';
     for (const [x, y] of dots) { ellipse(g, x * w * 0.9, y * h * 0.9, u * 0.035, u * 0.055); g.fill(); }

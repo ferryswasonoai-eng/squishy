@@ -1,5 +1,6 @@
 // Jari digambar ulang dari video di atas squishy, sehingga squishy tampak digenggam.
-const CHAINS = [[2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+// Hanya dua ruas ujung: bagian yang melingkar di depan benda saat menggenggam.
+const CHAINS = [[3, 4], [6, 7, 8], [10, 11, 12], [14, 15, 16], [18, 19, 20]];
 
 export const fingerChains = (points) => CHAINS.map((chain) => ({
   path: chain.map((i) => points[i]),
@@ -16,7 +17,7 @@ export function drawGrip(g, video, chains, toRect, strength) {
   g.setTransform(d, 0, 0, d, 0, 0);
   g.lineCap = g.lineJoin = 'round';
   // Masker tepi lembut: beberapa goresan, makin sempit makin pekat.
-  for (const [scale, alpha] of [[1.18, 0.3], [1, 0.6], [0.82, 1]]) {
+  for (const [scale, alpha] of [[1.08, 0.5], [0.94, 1]]) {
     g.strokeStyle = `rgba(0,0,0,${alpha * strength})`;
     for (const { path, width: w } of chains) {
       g.lineWidth = w * scale;

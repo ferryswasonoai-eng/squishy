@@ -261,7 +261,11 @@ export function createView3D(canvas) {
       const group = new THREE.Group();
       group.add(mesh);
       const soft = createSoft(Float32Array.from(geometry.attributes.position.array));
+      if (look.id === 'gel-pink') { // susu-bening seperti benda aslinya
+        Object.assign(mesh.material, { transmission: 0.86, roughness: 0.16, attenuationDistance: 240, emissiveIntensity: 0.24 });
+      }
       model = { group, mesh, soft, anchors: [], eyes: [], beads: null, gel: ['grape', 'pineapple', 'strawberry'].includes(look.shape) || look.detail === 'beads' };
+      model.lobes = look.shape === 'gelball';
       addFace(model, look);
       addDetails(model, look);
       // Donat berlubang dan gel manik sudah punya isian sendiri.
@@ -313,7 +317,8 @@ export function createView3D(canvas) {
     } else {
       const geometry = m.mesh.geometry;
       const position = geometry.attributes.position;
-      deform(m.soft, { squeeze, axis: -axis, fingers: local, gel: m.gel }, dt, position.array);
+      // Gel cair kembali hampir seketika (terukur di rekaman); yang lain slow-rise 5 dtk.
+      deform(m.soft, { squeeze, axis: -axis, fingers: local, gel: m.gel, lobes: m.lobes, recover: m.lobes ? 0.3 : undefined }, dt, position.array);
       position.needsUpdate = true;
       geometry.computeVertexNormals();
       for (const a of m.anchors) {
