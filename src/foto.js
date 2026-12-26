@@ -1,4 +1,4 @@
-// Mockup: foto -> peta tinggi -> wajah tercetak (emboss) di permukaan squishy kaca.
+// Mockup: foto berwarna dicetak seperti sablon di permukaan squishy kaca (decal, ikut meregang).
 // Semua diproses di perangkat; foto tidak dikirim ke mana pun.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -9,49 +9,48 @@ const COLORS = ['#ff8fc7', '#3f9df0', '#8fdd63', '#fbf7ee', '#b48be8', '#ffb347'
 const MAP = 256; // resolusi peta tinggi
 const state = { img: null, color: COLORS[0] };
 
-// ---------- Peta tinggi dari foto ----------
-const src = $('src'), sg = src.getContext('2d', { willReadFrequently: true });
-const hm = document.createElement('canvas'); hm.width = hm.height = MAP;
-const hg = hm.getContext('2d', { willReadFrequently: true });
-let heights = new Float32Array(MAP * MAP);
+// ---------- Sablon: foto berwarna asli, dicetak di permukaan ----------
+const SIZE = 512; // resolusi tekstur sablon
+const src = $('src'), sg = src.getContext('2d');
+const decal = document.createElement('canvas'); decal.width = decal.height = SIZE;
+const dg = decal.getContext('2d');
+const tex = new THREE.CanvasTexture(decal);
+tex.colorSpace = THREE.SRGBColorSpace;
+tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+tex.anisotropy = 4;
 
-function demoFace() { // ilustrasi, bukan foto orang
+function demoFace() { // ilustrasi berwarna, bukan foto orang
   const c = document.createElement('canvas'); c.width = c.height = 400;
   const g = c.getContext('2d');
-  g.fillStyle = '#888'; g.fillRect(0, 0, 400, 400);
-  g.fillStyle = '#ddd'; g.beginPath(); g.ellipse(200, 210, 120, 150, 0, 0, 7); g.fill();
-  g.fillStyle = '#333';
-  for (const x of [150, 250]) { g.beginPath(); g.ellipse(x, 180, 18, 24, 0, 0, 7); g.fill(); }
-  g.fillRect(185, 215, 30, 5); g.lineWidth = 8; g.strokeStyle = '#333';
-  g.beginPath(); g.arc(200, 255, 50, 0.2, Math.PI - 0.2); g.stroke();
-  g.fillStyle = '#555'; g.beginPath(); g.ellipse(200, 100, 110, 40, 0, Math.PI, 0); g.fill();
+  g.fillStyle = '#9fd3ff'; g.fillRect(0, 0, 400, 400);
+  g.fillStyle = '#ffd9b3'; g.beginPath(); g.ellipse(200, 210, 120, 150, 0, 0, 7); g.fill();
+  g.fillStyle = '#4a2f1f'; g.beginPath(); g.ellipse(200, 100, 115, 50, 0, Math.PI, 0); g.fill();
+  g.fillStyle = '#222';
+  for (const x of [150, 250]) { g.beginPath(); g.ellipse(x, 185, 16, 22, 0, 0, 7); g.fill(); }
+  g.fillStyle = '#ff7a8a'; for (const x of [130, 270]) { g.beginPath(); g.ellipse(x, 235, 22, 13, 0, 0, 7); g.fill(); }
+  g.lineWidth = 8; g.strokeStyle = '#c2303f'; g.lineCap = 'round';
+  g.beginPath(); g.arc(200, 250, 48, 0.25, Math.PI - 0.25); g.stroke();
   return c;
 }
 
-function buildHeights() {
+function buildDecal() {
   const img = state.img;
   const z = +$('zoom').value, s = Math.min(img.width, img.height) / z;
   const cx = img.width / 2 + (+$('px').value) * (img.width - s) / 2;
   const cy = img.height / 2 + (+$('py').value) * (img.height - s) / 2;
-  hg.filter = 'grayscale(1) blur(2px)';
-  hg.drawImage(img, cx - s / 2, cy - s / 2, s, s, 0, 0, MAP, MAP);
-  hg.filter = 'none';
-  const px = hg.getImageData(0, 0, MAP, MAP).data;
-  const lum = new Float32Array(MAP * MAP);
-  for (let i = 0; i < lum.length; i++) lum[i] = px[i * 4] / 255;
-  // Auto-kontras: persentil 3–97 dipetakan ke -0.5..0.5.
-  const sorted = Float32Array.from(lum).sort();
-  const lo = sorted[Math.floor(lum.length * 0.03)], hi = sorted[Math.floor(lum.length * 0.97)] || 1;
-  const sign = $('invert').checked ? -1 : 1;
-  for (let i = 0; i < lum.length; i++) heights[i] = sign * (Math.min(1, Math.max(0, (lum[i] - lo) / (hi - lo || 1))) - 0.5);
-  sg.drawImage(hm, 0, 0, 128, 128);
+  dg.clearRect(0, 0, SIZE, SIZE);
+  dg.globalCompositeOperation = 'source-over';
+  dg.drawImage(img, cx - s / 2, cy - s / 2, s, s, 0, 0, SIZE, SIZE);
+  // Oval wajah: tepi memudar ke transparan agar tampak sablon, bukan stiker persegi.
+  dg.globalCompositeOperation = 'destination-in';
+  const r = dg.createRadialGradient(SIZE / 2, SIZE / 2, 0, SIZE / 2, SIZE / 2, SIZE / 2);
+  r.addColorStop(0, '#000'); r.addColorStop(0.72, '#000'); r.addColorStop(0.98, '#0000');
+  dg.save(); dg.translate(SIZE / 2, SIZE / 2); dg.scale(0.78, 0.9); dg.translate(-SIZE / 2, -SIZE / 2);
+  dg.fillStyle = r; dg.fillRect(-SIZE, -SIZE, SIZE * 3, SIZE * 3); dg.restore();
+  dg.globalCompositeOperation = 'source-over';
+  tex.needsUpdate = true;
+  sg.clearRect(0, 0, 128, 128); sg.drawImage(decal, 0, 0, 128, 128);
 }
-
-const sample = (u, v) => { // bilinear, u,v 0..1
-  const x = Math.min(MAP - 1.001, Math.max(0, u * (MAP - 1))), y = Math.min(MAP - 1.001, Math.max(0, v * (MAP - 1)));
-  const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * MAP + x0;
-  return (heights[i] * (1 - fx) + heights[i + 1] * fx) * (1 - fy) + (heights[i + MAP] * (1 - fx) + heights[i + MAP + 1] * fx) * fy;
-};
 
 // ---------- Adegan ----------
 const canvas = $('stage');
@@ -65,44 +64,42 @@ const key = new THREE.DirectionalLight('#ffffff', 1.6); key.position.set(-1, 1.5
 scene.background = new THREE.Color('#fff1c9');
 const camera = new THREE.PerspectiveCamera(25, 1, 0.1, 50); camera.position.z = 6.5;
 
-// Bantal kenyal: elipsoid pipih; wajah tercetak di separuh depan, dibatasi oval agar tampak "dicetak".
-const base = new THREE.SphereGeometry(1, 220, 150);
-const rest = Float32Array.from(base.attributes.position.array);
-const colors = new Float32Array(rest.length / 3 * 3);
-base.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-let mesh = null;
-
-function shape() {
-  const p = base.attributes.position, depth = +$('depth').value;
+// Bantal kenyal (elipsoid pipih). Sablon = lapisan kedua di atas kaca, UV proyeksi datar dari depan.
+const geo = new THREE.SphereGeometry(1, 96, 64);
+{
+  const p = geo.attributes.position, uv = new Float32Array(p.count * 2), col = new Float32Array(p.count * 3).fill(1);
   const tint = new THREE.Color(state.color).lerp(new THREE.Color('#ffffff'), 0.18);
   for (let i = 0; i < p.count; i++) {
-    const x = rest[i * 3], y = rest[i * 3 + 1], z = rest[i * 3 + 2];
-    let px = x * 1.05, py = y * 1.15, pz = z * 0.55; // pipih
-    if (z > 0) {
-      const r = Math.hypot(x / 0.78, y / 0.9);
-      const mask = 1 - Math.min(1, Math.max(0, (r - 0.72) / 0.28)); // tepi oval memudar
-      const h = sample((x / 0.78 + 1) / 2, (1 - y / 0.9) / 2) * mask * depth;
-      const len = Math.hypot(x, y, z) || 1;
-      px += (x / len) * h; py += (y / len) * h; pz += (z / len) * h;
-    }
-    p.setXYZ(i, px, py, pz);
-    tint.toArray(colors, i * 3);
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    p.setXYZ(i, x * 1.05, y * 1.15, z * 0.55);
+    if (z > 0) { uv[i * 2] = (x / 0.78 + 1) / 2; uv[i * 2 + 1] = (y / 0.9 + 1) / 2; } else { uv[i * 2] = uv[i * 2 + 1] = -1; }
+    tint.toArray(col, i * 3);
   }
-  base.attributes.color.needsUpdate = true;
-  p.needsUpdate = true;
-  base.computeVertexNormals();
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+}
+const body = new THREE.Mesh(geo, glassMaterial(state.color));
+const print = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
+  map: tex, transparent: true, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.08,
+  polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, opacity: 0.95, depthWrite: false,
+}));
+const mesh = new THREE.Group(); mesh.add(body, print); scene.add(mesh);
+
+function tintBody() {
+  const col = geo.attributes.color, tint = new THREE.Color(state.color).lerp(new THREE.Color('#ffffff'), 0.18);
+  for (let i = 0; i < col.count; i++) tint.toArray(col.array, i * 3);
+  col.needsUpdate = true;
+  body.material.attenuationColor.set(state.color); body.material.emissive.set(state.color);
 }
 
-function rebuild() { buildHeights(); shape(); }
-if (!mesh) { mesh = new THREE.Mesh(base, glassMaterial(state.color)); scene.add(mesh); }
-
 // ---------- Kontrol ----------
-state.img = demoFace(); rebuild();
-for (const id of ['zoom', 'px', 'py', 'invert']) $(id).oninput = rebuild;
-$('depth').oninput = shape;
+state.img = demoFace(); buildDecal();
+for (const id of ['zoom', 'px', 'py']) $(id).oninput = buildDecal;
+$('ink').oninput = () => { print.material.opacity = +$('ink').value; };
 $('colors').append(...COLORS.map((c) => {
   const b = document.createElement('button'); b.style.background = c; b.setAttribute('aria-label', `Warna ${c}`);
-  b.onclick = () => { state.color = c; mesh.material.attenuationColor.set(c); mesh.material.emissive.set(c); shape(); };
+  b.onclick = () => { state.color = c; tintBody(); };
   return b;
 }));
 $('pickbtn').onclick = () => $('file').click();
@@ -110,7 +107,7 @@ $('file').onchange = async () => {
   const f = $('file').files[0];
   if (!f) return;
   const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
-  state.img = bmp; rebuild();
+  state.img = bmp; buildDecal();
   $('info').textContent = 'Foto diproses di perangkat; tidak diunggah.';
   $('file').value = '';
 };
