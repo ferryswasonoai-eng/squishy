@@ -1,6 +1,6 @@
 {
   "name": "squeeezzz",
-  "version": "1.0.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "apk": "npm run build && cap sync android && cd android && ./gradlew assembleDebug",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "notices": "node scripts/notices.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.2",

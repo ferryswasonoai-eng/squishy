@@ -1,1 +1,4 @@
-export default { base: './' };
+import { readFileSync } from 'node:fs';
+
+const { version } = JSON.parse(readFileSync('./package.json', 'utf8'));
+export default { base: './', define: { __APP_VERSION__: JSON.stringify(version) } };
