@@ -11,6 +11,7 @@ import { squish, pop, sound } from './audio.js';
 import { createView3D } from './scene3d.js';
 import { drawGrip } from './grip.js';
 import { renderDecal, DECAL_EX, DECAL_EY } from './photo.js';
+import { apply as applyContent, loadCached, refresh as refreshContent } from './content.js';
 
 const $ = (id) => document.getElementById(id);
 const base = import.meta.env.BASE_URL;
@@ -23,6 +24,7 @@ const NAMES = {
   grape: 'Anggur', strawberry: 'Stroberi', pineapple: 'Nanas', avocado: 'Alpukat', carrot: 'Wortel', banana: 'Pisang', beads: 'Isi manik',
   pleats: 'Lipatan bakpao', gloss: 'Mengilap', sprinkles: 'Meses', holes: 'Bolong', glasses: 'Kacamata', mustache: 'Kumis', whisker: 'Kumis kucing',
 };
+applyContent(loadCached()); // konten tambahan dari pembaruan sebelumnya (data saja)
 let selected = CATALOG[0]; // Gel Pink, ditiru dari rekaman asli
 let tab = 'pick';
 
@@ -303,6 +305,33 @@ $('back').onclick = stop;
 $('ok').onclick = () => $('done').close();
 $('mute').onclick = () => { sound.on = !sound.on; $('mute').textContent = sound.on ? '🔊' : '🔇'; };
 setInterval(() => { if ($('done').open) $('rest').textContent = clock(timer.restLeft); }, 1000);
+
+function countTab() { document.querySelector('nav [data-tab=pick]').textContent = `${CATALOG.length} Squishy`; }
+countTab();
+
+// Pembaruan konten tanpa instal ulang (hanya data). Gagal/offline: diam saja.
+{
+  const cached = loadCached();
+  refreshContent(cached).then((next) => {
+    if (!next) return;
+    const before = CATALOG.length;
+    const id = selected.id;
+    applyContent(next);
+    selected = CATALOG.find((c) => c.id === id) || CATALOG[0];
+    countTab();
+    renderCatalog();
+    const added = CATALOG.length - before;
+    $('update').textContent = added > 0 ? `Konten diperbarui: ${added} squishy baru.` : 'Konten diperbarui.';
+    $('update').hidden = false;
+  });
+}
+
+$('aboutBtn').onclick = async () => {
+  $('ver').textContent = `v${__APP_VERSION__}`;
+  $('about').showModal();
+  try { $('licenses').textContent = await (await fetch(`${base}licenses.txt`)).text(); } catch { $('licenses').textContent = 'Tidak dapat memuat teks lisensi.'; }
+};
+$('aboutOk').onclick = () => $('about').close();
 
 renderCatalog();
 renderCustom();
