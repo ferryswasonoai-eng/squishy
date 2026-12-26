@@ -20,12 +20,13 @@ const stroke = (points, r, mat) => new THREE.Mesh(
 
 function glassMaterial(color) {
   return new THREE.MeshPhysicalMaterial({
+    // Gel basah: bening, warna makin pekat di bagian tebal, kilap tajam.
     vertexColors: true,
-    transmission: 0.93, thickness: 0.9, ior: 1.38, // thickness dalam satuan model (ikut skala R)
-    attenuationColor: new THREE.Color(color), attenuationDistance: 220,
-    roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.04,
-    iridescence: 0.25, specularIntensity: 1,
-    emissive: new THREE.Color(color), emissiveIntensity: 0.1,
+    transmission: 0.96, thickness: 1.3, ior: 1.45, // thickness dalam satuan model (ikut skala R)
+    attenuationColor: new THREE.Color(color), attenuationDistance: 170,
+    roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.01,
+    iridescence: 0.2, specularIntensity: 1, envMapIntensity: 1.5,
+    emissive: new THREE.Color(color), emissiveIntensity: 0.14,
   });
 }
 
@@ -205,6 +206,19 @@ export function createView3D(canvas) {
     }
   }
 
+  // Gelembung udara dan glitter di dalam gel memberi kesan kedalaman.
+  function addInclusions(m) {
+    const count = 70;
+    const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8),
+      solid('#ffffff', { roughness: 0.02, metalness: 0.6, emissive: '#ffffff', emissiveIntensity: 0.25 }), count);
+    const items = Array.from({ length: count }, (_, i) => {
+      const y = 1 - (2 * (i + 0.5)) / count, r = Math.sqrt(1 - y * y), a = i * 2.39996, d = 0.2 + 0.45 * ((i * 0.618) % 1);
+      return { at: new THREE.Vector3(Math.cos(a) * r * d, y * d, Math.sin(a) * r * d - 0.1), size: i % 9 ? 0.008 + 0.008 * ((i * 0.37) % 1) : 0.035 };
+    });
+    m.inclusions = { mesh, items };
+    m.group.add(mesh);
+  }
+
   function popit(look) {
     const group = new THREE.Group();
     const outline = new THREE.Shape();
@@ -247,9 +261,11 @@ export function createView3D(canvas) {
       const group = new THREE.Group();
       group.add(mesh);
       const soft = createSoft(Float32Array.from(geometry.attributes.position.array));
-      model = { group, mesh, soft, anchors: [], eyes: [], beads: null, gel: ['grape', 'pineapple'].includes(look.shape) || look.detail === 'beads' };
+      model = { group, mesh, soft, anchors: [], eyes: [], beads: null, gel: ['grape', 'pineapple', 'strawberry'].includes(look.shape) || look.detail === 'beads' };
       addFace(model, look);
       addDetails(model, look);
+      // Donat berlubang dan gel manik sudah punya isian sendiri.
+      if (look.id !== 'donut' && look.detail !== 'beads' && !['banana', 'carrot'].includes(look.shape)) addInclusions(model);
     }
     model.velocity = { x: 0, y: 0, px: null, py: null };
     scene.add(model.group);
@@ -307,6 +323,16 @@ export function createView3D(canvas) {
       }
       const squished = m.soft.squish > 0.55;
       for (const e of m.eyes) { e.open.visible = !squished; e.shut.visible = squished; }
+      for (const inner of [m.inclusions]) {
+        if (!inner) continue;
+        const s = m.soft.squish, c = Math.cos(-axis), sn = Math.sin(-axis);
+        inner.items.forEach(({ at, size }, i) => {
+          const u = (at.x * c + at.y * sn) * (1 - 0.4 * s), v = (-at.x * sn + at.y * c) * (1 + 0.35 * s);
+          matrix.makeScale(size, size, size).setPosition(u * c - v * sn, u * sn + v * c, at.z);
+          inner.mesh.setMatrixAt(i, matrix);
+        });
+        inner.mesh.instanceMatrix.needsUpdate = true;
+      }
       if (m.beads) {
         const s = m.soft.squish, c = Math.cos(-axis), sn = Math.sin(-axis);
         m.beads.home.forEach((p, i) => {

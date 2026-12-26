@@ -1,6 +1,9 @@
 // Deformasi vertex badan kenyal 3D (satuan R). Tanpa dependensi agar mudah diuji.
 import { RECOVER_S } from './softbody.js';
 
+// Arah sembulan (satuan vektor): atas, samping, dan bawah, menghindari wajah.
+const BULGES = [[-0.62, 0.75, 0.23], [0.66, 0.72, 0.2], [0.98, -0.1, 0.17], [-0.95, -0.28, 0.14], [0.45, -0.85, 0.27]];
+
 export function createSoft(base) {
   const n = base.length;
   return { base, d: new Float32Array(n), d0: new Float32Array(n), age: new Float32Array(n / 3), s: 0, v: 0, squish: 0 };
@@ -14,13 +17,13 @@ export function deform(soft, { squeeze = 0, axis = 0, fingers = [], gel = false 
   // Pegas kurang teredam: membal saat ditekan.
   for (let t = dt; t > 0; t -= 1 / 120) {
     const h = Math.min(t, 1 / 120);
-    soft.v += ((squeeze - soft.s) * 260 - soft.v * 13) * h;
+    soft.v += ((squeeze - soft.s) * 260 - soft.v * 17) * h;
     soft.s += soft.v * h;
     // Tanpa ayunan balik melewati bentuk asal, agar memori penyok tidak terhapus.
     if (soft.s < 0) { soft.s = 0; soft.v = 0; }
   }
   const s = soft.s;
-  const along = 1 - 0.45 * s, across = 1 + 0.3 * s, depth = 1 + 0.22 * s;
+  const along = 1 - 0.3 * s, across = 1 + 0.14 * s, depth = 1 + 0.2 * s;
   const c = Math.cos(axis), sn = Math.sin(axis);
   const dents = fingers
     .map((f) => ({ x: f.x, y: f.y, deep: Math.min(0.5, Math.max(0, 1.35 - Math.hypot(f.x, f.y))) }))
@@ -40,9 +43,19 @@ export function deform(soft, { squeeze = 0, axis = 0, fingers = [], gel = false 
       const front = z > 0 ? 1 : 0.45;
       radial += f.deep * front * (-Math.exp(-((dist / 0.3) ** 2)) + 0.4 * Math.exp(-(((dist - 0.52) / 0.2) ** 2)));
     }
-    // Gel menyembul berupa gelembung di sela jari.
+    // Gel menyembul membulat seperti balon di sela jari.
     const onFace = z > 0.5 && Math.abs(x) < 0.55 && Math.abs(y) < 0.4; // wajah tidak tertutup
-    if (gel && s > 0.05 && !onFace) radial += 0.3 * s * Math.max(0, Math.sin(x * 5.3 + 1) * Math.sin(y * 4.7 + 2) * Math.sin(z * 5.9 + 0.5)) ** 0.7;
+    if (s > 0.05 && !onFace) {
+      const n = Math.hypot(x, y, z) || 1;
+      let lump = 0;
+      for (const [bx, by, bz] of BULGES) {
+        const near = (x * bx + y * by + z * bz) / n;
+        if (near > 0.6) lump = Math.max(lump, Math.exp((near - 1) / 0.08));
+      }
+      // Gel menyembul ke samping, hampir tidak di sisi yang sedang ditekan.
+      const pressed = ((x * c + y * sn) / n) ** 2;
+      radial += (gel ? 0.4 : 0.22) * s * lump * (1 - 0.8 * pressed);
+    }
     radial = Math.max(-0.55, radial);
     px += (px / len) * radial;
     py += (py / len) * radial;

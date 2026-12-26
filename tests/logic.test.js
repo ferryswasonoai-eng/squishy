@@ -79,7 +79,7 @@ test('3D: diremas memendek, masih penyok di 2,5 dtk, utuh setelah 6 dtk', () => 
   const soft = createSoft(base), out = new Float32Array(base.length);
   const go = (input, seconds) => { for (let i = 0; i < seconds * 60; i++) deform(soft, input, 1 / 60, out); };
   go({ squeeze: 1 }, 2);
-  assert.ok(out[0] - out[3] < 1.3, `${out[0] - out[3]}`);
+  assert.ok(out[0] - out[3] < 1.6, `${out[0] - out[3]}`);
   go({}, 2.5);
   assert.ok(out[0] - out[3] < 1.85 && soft.squish > 0.3);
   go({}, 4);

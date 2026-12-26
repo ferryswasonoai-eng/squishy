@@ -9,6 +9,7 @@ import { createTracker, readHands } from './hand.js';
 import { createTimer, clock } from './timer.js';
 import { squish, pop, sound } from './audio.js';
 import { createView3D } from './scene3d.js';
+import { drawGrip } from './grip.js';
 
 const $ = (id) => document.getElementById(id);
 const base = import.meta.env.BASE_URL;
@@ -105,6 +106,9 @@ let pointer = null;
 const size = () => ({ w: stage.clientWidth, h: stage.clientHeight });
 
 function fit() {
+  const ratio = Math.min(devicePixelRatio || 1, 1.5);
+  $('grip').width = size().w * ratio;
+  $('grip').height = size().h * ratio;
   if (view) return view.resize(size().w, size().h);
   const d = Math.min(devicePixelRatio || 1, 2);
   const { w, h } = size();
@@ -130,12 +134,18 @@ function backdrop(target) {
   target.restore();
 }
 
-// Koordinat video (0..1) -> layar, sesuai object-fit: cover dan tampilan cermin.
-function toScreen(lm) {
+// Posisi video di layar, sesuai object-fit: cover.
+function videoRect() {
   const { w, h } = size();
   const k = Math.max(w / video.videoWidth, h / video.videoHeight);
   const vw = video.videoWidth * k, vh = video.videoHeight * k;
-  return lm.map((p) => ({ x: (w - vw) / 2 + (1 - p.x) * vw, y: (h - vh) / 2 + p.y * vh }));
+  return { x: (w - vw) / 2, y: (h - vh) / 2, w: vw, h: vh };
+}
+
+// Koordinat video (0..1) -> layar, tampilan cermin.
+function toScreen(lm) {
+  const r = videoRect();
+  return lm.map((p) => ({ x: r.x + (1 - p.x) * r.w, y: r.y + p.y * r.h }));
 }
 
 stage.onpointerdown = (e) => { stage.setPointerCapture(e.pointerId); pointer = { x: e.offsetX, y: e.offsetY }; };
@@ -242,6 +252,10 @@ function loop(s, now) {
       g.fill();
     });
   }
+  // Jari muncul di depan saat menggenggam (bukan untuk pop-it atau sentuhan).
+  const gripping = !pointer && s.hands && s.look.detail !== 'popit';
+  drawGrip($('grip').getContext('2d'), video, gripping ? s.hands.chains : [], gripping && videoRect(),
+    Math.min(1, Math.max(0, (s.squeeze - 0.2) / 0.3)));
   hud();
   requestAnimationFrame((t) => loop(s, t));
 }

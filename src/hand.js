@@ -1,4 +1,5 @@
 // Mengubah landmark tangan MediaPipe menjadi input remasan.
+import { fingerChains } from './grip.js';
 const TIPS = [4, 8, 12, 16, 20];
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0));
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -35,7 +36,11 @@ export function readHands(hands, R) {
     const p = hands[0].points;
     axis = Math.atan2(p[9].y - p[0].y, p[9].x - p[0].x) + Math.PI / 2;
   }
-  return { cx, cy, axis, squeeze, fingers: hands.flatMap((h) => TIPS.map((i) => h.points[i])) };
+  return {
+    cx, cy, axis, squeeze,
+    fingers: hands.flatMap((h) => TIPS.map((i) => h.points[i])),
+    chains: hands.flatMap((h) => fingerChains(h.points)),
+  };
 }
 
 export async function createTracker(base) {
