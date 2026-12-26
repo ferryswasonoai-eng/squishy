@@ -1,4 +1,4 @@
-# squeeezzz
+# squiz
 
 Squishy virtual yang diremas dengan gerakan tangan di depan kamera. Web app (PWA) yang bisa dipasang di Android.
 

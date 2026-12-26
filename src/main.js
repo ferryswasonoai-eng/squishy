@@ -22,10 +22,10 @@ let selected = CATALOG[0];
 let tab = 'pick';
 
 // ---------- Beranda ----------
-[...'squeeezzz'].forEach((ch, i) => {
+[...'squiz'].forEach((ch, i) => {
   const s = document.createElement('span');
   s.textContent = ch;
-  s.style.color = COLORS[[4, 8, 5, 2, 0, 3, 1, 7, 4][i]];
+  s.style.color = COLORS[[4, 5, 2, 0, 1][i]];
   s.style.animationDelay = `${i * 0.12}s`;
   $('brand').append(s);
 });
