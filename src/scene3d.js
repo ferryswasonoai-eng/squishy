@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { bodyGeometry } from './shapes3d.js';
 import { createSoft, deform } from './deform3d.js';
 import { popLayout, shapeRadius } from './softbody.js';
+import { DECAL_EX, DECAL_EY } from './photo.js';
 
 const FOV = 25;
 const ink = new THREE.MeshPhysicalMaterial({ color: '#1d1426', roughness: 0.08, clearcoat: 1 });
@@ -247,9 +248,32 @@ export function createView3D(canvas) {
     scene.remove(model.group);
     model.group.traverse((o) => {
       o.geometry?.dispose();
-      if (o.material && o.material !== ink && o.material !== white) o.material.dispose();
+      if (o.material && o.material !== ink && o.material !== white) { o.material.map?.dispose(); o.material.dispose(); }
     });
     model = null;
+  }
+
+  // Foto jadi sablon berwarna: lapisan bening di atas kaca, memakai geometri yang sama sehingga ikut penyok/meregang.
+  function addPhoto(m, photo) {
+    const geometry = m.mesh.geometry, p = geometry.attributes.position;
+    let mx = 0.01, my = 0.01;
+    for (let i = 0; i < p.count; i++) if (p.getZ(i) > 0) { mx = Math.max(mx, Math.abs(p.getX(i))); my = Math.max(my, Math.abs(p.getY(i))); }
+    const k = Math.min(1, (0.85 * mx) / DECAL_EX, (0.85 * my) / DECAL_EY), ex = DECAL_EX * k, ey = DECAL_EY * k;
+    const uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) {
+      const front = p.getZ(i) > 0;
+      uv[i * 2] = front ? (p.getX(i) / ex + 1) / 2 : -1;
+      uv[i * 2 + 1] = front ? (p.getY(i) / ey + 1) / 2 : -1;
+    }
+    geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    const map = new THREE.CanvasTexture(photo);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    const print = new THREE.Mesh(geometry, new THREE.MeshPhysicalMaterial({
+      map, transparent: true, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.08, opacity: 0.95,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false,
+    }));
+    m.group.add(print);
   }
 
   function setLook(look) {
@@ -266,7 +290,8 @@ export function createView3D(canvas) {
       }
       model = { group, mesh, soft, anchors: [], eyes: [], beads: null, gel: ['grape', 'pineapple', 'strawberry'].includes(look.shape) || look.detail === 'beads' };
       model.lobes = look.shape === 'gelball';
-      addFace(model, look);
+      if (look.photo) addPhoto(model, look.photo); // foto menggantikan wajah
+      else addFace(model, look);
       addDetails(model, look);
       // Donat berlubang dan gel manik sudah punya isian sendiri.
       if (look.id !== 'donut' && look.detail !== 'beads' && !['banana', 'carrot'].includes(look.shape)) addInclusions(model);

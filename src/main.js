@@ -10,11 +10,13 @@ import { createTimer, clock } from './timer.js';
 import { squish, pop, sound } from './audio.js';
 import { createView3D } from './scene3d.js';
 import { drawGrip } from './grip.js';
+import { renderDecal, DECAL_EX, DECAL_EY } from './photo.js';
 
 const $ = (id) => document.getElementById(id);
 const base = import.meta.env.BASE_URL;
 const timer = createTimer(localStorage);
-const custom = { id: 'custom', shape: 'dumpling', color: COLORS[0], face: 'happy', detail: 'pleats' };
+const custom = { id: 'custom', shape: 'dumpling', color: COLORS[0], face: 'happy', detail: 'pleats', photo: null };
+let photoSrc = null; // gambar sumber (hanya di memori)
 const NAMES = {
   dumpling: 'Bakpao', round: 'Bulat', mochi: 'Mochi', cube: 'Kubus', block: 'Balok', bread: 'Roti', gumdrop: 'Permen', peach: 'Persik', cat: 'Kucing', bear: 'Beruang', star: 'Bintang', cloud: 'Awan',
   happy: 'Senyum', wink: 'Kedip', sleepy: 'Ngantuk', wow: 'Kaget', grumpy: 'Cemberut', smug: 'Sok tahu',
@@ -37,7 +39,15 @@ function paint(canvas, look, label = '') {
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, canvas.width, canvas.height);
   const R = canvas.width * 0.34;
-  drawBody(g, createBody(look.shape, canvas.width / 2, canvas.height * 0.48, R), look, 0, label);
+  const photo = look.photo;
+  const cx = canvas.width / 2, cy = canvas.height * 0.48;
+  drawBody(g, createBody(look.shape, cx, cy, R), photo ? { ...look, face: 'none' } : look, 0, label);
+  if (photo) { // sablon hanya di atas badan (source-atop), seperti tercetak
+    g.save();
+    g.globalCompositeOperation = 'source-atop';
+    g.drawImage(photo, cx - DECAL_EX * R, cy - DECAL_EY * R, DECAL_EX * 2 * R, DECAL_EY * 2 * R);
+    g.restore();
+  }
 }
 
 function renderCatalog() {
@@ -72,6 +82,29 @@ $('colors').append(...COLORS.map((color) => {
   return b;
 }));
 $('label').oninput = renderCustom;
+
+// ---------- Foto -> sablon ----------
+const decal = () => { custom.photo = renderDecal(photoSrc, { zoom: +$('pzoom').value, px: +$('ppx').value, py: +$('ppy').value }, custom.photo); renderCustom(); };
+$('photoBtn').onclick = () => $('photoFile').click();
+$('photoFile').onchange = async () => {
+  const f = $('photoFile').files[0];
+  $('photoFile').value = '';
+  if (!f) return;
+  try {
+    photoSrc?.close?.();
+    photoSrc = await createImageBitmap(f, { imageOrientation: 'from-image' });
+  } catch (err) { console.warn(err); return; }
+  for (const id of ['pzoom', 'ppx', 'ppy']) $(id).value = id === 'pzoom' ? 1.3 : 0;
+  custom.photo = null;
+  for (const id of ['photoClear', 'photoAdj', 'photoNote']) $(id).hidden = false;
+  decal();
+};
+for (const id of ['pzoom', 'ppx', 'ppy']) $(id).oninput = decal;
+$('photoClear').onclick = () => {
+  photoSrc?.close?.(); photoSrc = null; custom.photo = null;
+  for (const id of ['photoClear', 'photoAdj', 'photoNote']) $(id).hidden = true;
+  renderCustom();
+};
 $('nyebelin').onclick = () => {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   Object.assign(custom, { face: pick(['grumpy', 'smug']), detail: pick(['glasses', 'mustache']), shape: pick(['round', 'cube', 'mochi']), color: pick(COLORS) });

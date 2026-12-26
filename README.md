@@ -26,7 +26,7 @@ Kamera hanya aktif lewat HTTPS (atau localhost). Unggah `dist/` ke hosting stati
 
 ## Batasan
 
-- Tidak ada unggah foto: foto orang nyata sengaja tidak bisa dijadikan squishy.
+- Foto (tab "Bikin Sendiri" → Sisipkan foto) dicetak berwarna seperti sablon di squishy buatan sendiri. Diproses di perangkat; tidak diunggah dan tidak disimpan (hilang saat aplikasi ditutup). Pratinjau 2D, saat main 3D. Mode cadangan 2D (tanpa WebGL) belum menampilkan foto.
 - Batas waktu disimpan di browser; menghapus data situs akan meresetnya.
 - APK yang dihasilkan bertanda tangan debug; belum untuk Play Store.
 
