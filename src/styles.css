@@ -1,0 +1,71 @@
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { font-family: Fredoka, system-ui, sans-serif; color: #24305e; background: #f4efe9; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; }
+#home { max-width: 560px; margin: auto; padding: 16px; text-align: center; }
+header { position: relative; background: linear-gradient(#5bb8f5, #bfe6ff); border-radius: 48px 48px 16px 16px; padding: 30px 12px 18px; }
+h1 { font-size: clamp(42px, 13vw, 76px); font-weight: 700; letter-spacing: -1px; margin-bottom: 8px; }
+h1 span { display: inline-block; -webkit-text-stroke: 7px #fff; paint-order: stroke fill; filter: drop-shadow(0 4px 0 #2a6fb3); animation: jelly 2s ease-in-out infinite; }
+@keyframes jelly { 50% { transform: scale(1.12, .9) translateY(3px); } }
+.age { position: absolute; top: 8px; right: 14px; font-size: 12px; font-weight: 700; line-height: 1.1; }
+nav { display: flex; gap: 8px; margin: 14px 0 0; }
+nav button { flex: 1; padding: 10px; border-radius: 16px 16px 0 0; background: #cfe6f7; font-weight: 700; }
+nav button.on { background: #5bb8f5; color: #fff; }
+.box { background: #fff; border: 6px solid #5bb8f5; border-radius: 0 0 20px 20px; padding: 10px; }
+#pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.card { background: #fff; border-radius: 14px; padding: 4px; font-size: 13px; font-weight: 700; }
+.card canvas { width: 100%; display: block; background: linear-gradient(transparent 62%, #f2b441 62% 92%, transparent 92%); border-radius: 0 0 30% 30%; }
+.card.on { background: #fff1a8; outline: 3px solid #ff8fc7; }
+#make label { display: block; margin: 8px 0; text-align: left; font-weight: 600; }
+#make select, #make input { width: 100%; padding: 8px; border: 2px solid #bfe6ff; border-radius: 10px; background: #fff; }
+#preview { max-width: 100%; }
+#colors { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+#colors button { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #9ab; }
+#colors button.on { box-shadow: 0 0 0 3px #24305e; }
+#nyebelin, #ok { padding: 10px 16px; border-radius: 14px; background: #ffd23f; font-weight: 700; }
+.big { width: 100%; margin-top: 14px; padding: 16px; font-size: 24px; font-weight: 700; color: #fff; background: #ff5fa2; border-radius: 40px; box-shadow: 0 6px 0 #c2366f; }
+.note { font-size: 13px; margin-top: 14px; }
+#play { position: fixed; inset: 0; background: linear-gradient(#5bb8f5, #ffd9ee); overflow: hidden; touch-action: none; }
+#video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+#hud { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; gap: 8px; }
+#hud > * { background: #fffd; border-radius: 20px; padding: 8px 14px; font-weight: 700; }
+#count { margin-left: auto; }
+#hint { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); left: 16px; right: 16px; text-align: center; background: #fffd; border-radius: 16px; padding: 10px; font-weight: 600; }
+#hint:empty { display: none; }
+dialog { margin: auto; border: 6px solid #5bb8f5; border-radius: 24px; padding: 24px; text-align: center; max-width: 320px; color: #24305e; }
+dialog p { margin: 10px 0; }
+@media (prefers-reduced-motion: reduce) { h1 span { animation: none; } }
+
+/* Glassmorphism */
+:root {
+  --glass: linear-gradient(135deg, rgba(255,255,255,.65), rgba(255,255,255,.25));
+  --edge: 1.5px solid rgba(255,255,255,.85);
+  --soft: 0 8px 24px rgba(60,70,160,.18), inset 0 1px 6px rgba(255,255,255,.7);
+}
+body { min-height: 100vh; background:
+  radial-gradient(circle at 12% 8%, #8fd0ff 0, transparent 45%),
+  radial-gradient(circle at 90% 22%, #ffb3da 0, transparent 40%),
+  radial-gradient(circle at 15% 62%, #c9f29b 0, transparent 38%),
+  radial-gradient(circle at 85% 80%, #d3b8ff 0, transparent 45%),
+  #fff1c9; background-attachment: fixed; }
+header, nav button, .box, .card, #make select, #make input, #hud > *, #hint, dialog, #nyebelin, #ok, .big {
+  background: var(--glass); border: var(--edge); box-shadow: var(--soft);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+}
+.box { border-radius: 0 0 24px 24px; }
+nav button.on { background: linear-gradient(135deg, rgba(63,157,240,.85), rgba(91,184,245,.6)); }
+.card { border-radius: 20px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.card canvas { background: none; }
+.card.on { background: linear-gradient(135deg, rgba(255,241,168,.95), rgba(255,200,225,.6)); outline: 2px solid #ff8fc7; }
+.big { background: linear-gradient(135deg, rgba(255,95,162,.92), rgba(255,143,199,.7)); }
+#nyebelin, #ok { background: linear-gradient(135deg, rgba(255,210,63,.9), rgba(255,230,140,.6)); }
+.card, nav button, .big, #colors button, #nyebelin, #ok { transition: transform .25s cubic-bezier(.3,2.2,.5,1); }
+.card:active, nav button:active, .big:active, #colors button:active, #nyebelin:active, #ok:active { transform: scale(.93, .88); }
+#play { background: linear-gradient(135deg, #8fd0ff, #ffb3da 60%, #d3b8ff); }
+dialog::backdrop { background: rgba(60,50,120,.25); backdrop-filter: blur(6px); }
+#hud > *, #hint { background: linear-gradient(135deg, rgba(255,255,255,.85), rgba(255,255,255,.65)); }
+#grip { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#tag { position: absolute; left: 0; top: 0; padding: 4px 14px; border-radius: 20px; background: rgba(255,255,255,.8); font-weight: 700; }
+#tag:empty { display: none; }

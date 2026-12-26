@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5bb8f5">
+  <title>squiz</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/192.png">
+</head>
+<body>
+  <main id="home">
+    <header>
+      <h1 id="brand" aria-label="squiz"></h1>
+      <p>Remas, kenyal, lega. 10 menit saja.</p>
+      <span class="age">SEMUA<br>UMUR</span>
+    </header>
+
+    <nav>
+      <button data-tab="pick" class="on">31 Squishy</button>
+      <button data-tab="make">Bikin Sendiri</button>
+    </nav>
+
+    <section id="pick" class="box"></section>
+
+    <section id="make" class="box" hidden>
+      <canvas id="preview" width="320" height="280"></canvas>
+      <label>Bentuk <select id="shape"></select></label>
+      <label>Wajah <select id="face"></select></label>
+      <label>Hiasan <select id="detail"></select></label>
+      <div id="colors"></div>
+      <label>Nama samaran (boleh kosong)
+        <input id="label" maxlength="16" placeholder="mis. Si Nyebelin">
+      </label>
+      <button id="nyebelin" type="button">Buat "Si Nyebelin"</button>
+    </section>
+
+    <button id="start" class="big">MULAI REMAS</button>
+    <p class="note">Kamera diproses di perangkat ini; gambar tidak disimpan atau dikirim.</p>
+  </main>
+
+  <div id="play" hidden>
+    <video id="video" playsinline muted></video>
+    <canvas id="stage"></canvas>
+    <canvas id="grip"></canvas>
+    <p id="tag"></p>
+    <div id="hud">
+      <button id="back" aria-label="Kembali">←</button>
+      <output id="time"></output>
+      <output id="count"></output>
+      <button id="mute" aria-label="Suara">🔊</button>
+    </div>
+    <p id="hint"></p>
+  </div>
+
+  <dialog id="done">
+    <h2>Waktunya istirahat!</h2>
+    <p id="summary"></p>
+    <p>Tarik napas 4 hitungan, tahan 4, buang 4.</p>
+    <p>Bisa main lagi dalam <b id="rest"></b></p>
+    <button id="ok">OK</button>
+  </dialog>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
