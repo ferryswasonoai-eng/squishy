@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { shapeRadius } from './softbody.js';
 
+// Kerapatan jaring (±5,3 rb vertex): deformasi dan normal dihitung ulang tiap frame di CPU, jadi harus ringan untuk HP kelas menengah.
+export const DETAIL = 22;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -44,7 +46,7 @@ export function bodyGeometry(look) {
   let g;
   if (look.id === 'donut') g = new THREE.TorusGeometry(0.66, 0.4, 64, 140);
   else {
-    const ico = new THREE.IcosahedronGeometry(1, 30);
+    const ico = new THREE.IcosahedronGeometry(1, DETAIL);
     ico.deleteAttribute('normal');
     ico.deleteAttribute('uv');
     g = mergeVertices(ico);
