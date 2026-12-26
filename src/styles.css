@@ -75,3 +75,9 @@ dialog::backdrop { background: rgba(60,50,120,.25); backdrop-filter: blur(6px); 
 #photoClear { margin-left: 8px; }
 #photoAdj input[type=range] { padding: 0; }
 #photo .note { margin-top: 6px; }
+
+.link { background: none; border: 0; text-decoration: underline; color: inherit; font-weight: 600; padding: 4px; }
+#about { max-height: 85vh; overflow: auto; }
+#about h2 small { font-size: 14px; opacity: .7; }
+#about pre { font-size: 10px; text-align: left; white-space: pre-wrap; max-height: 40vh; overflow: auto; }
+#about button#aboutOk { margin-top: 10px; padding: 10px 16px; border-radius: 14px; background: #ffd23f; font-weight: 700; }

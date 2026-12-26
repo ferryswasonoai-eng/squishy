@@ -7,10 +7,11 @@ import { createBody, stepBody } from './softbody.js';
 import { drawBody } from './render.js';
 import { createTracker, readHands } from './hand.js';
 import { createTimer, clock } from './timer.js';
-import { squish, pop, sound } from './audio.js';
+import { squish, releaseSquish, preload, pop, sound } from './audio.js';
 import { createView3D } from './scene3d.js';
 import { drawGrip } from './grip.js';
 import { renderDecal, DECAL_EX, DECAL_EY } from './photo.js';
+import { apply as applyContent, loadCached, refresh as refreshContent } from './content.js';
 
 const $ = (id) => document.getElementById(id);
 const base = import.meta.env.BASE_URL;
@@ -23,6 +24,7 @@ const NAMES = {
   grape: 'Anggur', strawberry: 'Stroberi', pineapple: 'Nanas', avocado: 'Alpukat', carrot: 'Wortel', banana: 'Pisang', beads: 'Isi manik',
   pleats: 'Lipatan bakpao', gloss: 'Mengilap', sprinkles: 'Meses', holes: 'Bolong', glasses: 'Kacamata', mustache: 'Kumis', whisker: 'Kumis kucing',
 };
+applyContent(loadCached()); // konten tambahan dari pembaruan sebelumnya (data saja)
 let selected = CATALOG[0]; // Gel Pink, ditiru dari rekaman asli
 let tab = 'pick';
 
@@ -190,6 +192,7 @@ async function start() {
   const s = session = { count: 0, held: false, squeeze: 0, hands: null, last: 0, videoTime: -1 };
   s.look = tab === 'make' ? { ...custom } : selected;
   s.label = tab === 'make' ? $('label').value.trim() : '';
+  preload();
   $('home').hidden = true;
   $('play').hidden = false;
   fit();
@@ -218,6 +221,7 @@ async function start() {
 }
 
 function stop() {
+  releaseSquish();
   session = null;
   pointer = null;
   video.srcObject?.getTracks().forEach((t) => t.stop());
@@ -272,7 +276,7 @@ function loop(s, now) {
   s.squeeze += (input.squeeze - s.squeeze) * (1 - Math.exp(-18 * dt));
 
   if (s.look.detail !== 'popit' && !s.held && s.squeeze > 0.55) { s.held = true; s.count++; squish(s.squeeze); }
-  else if (s.held && s.squeeze < 0.3) s.held = false;
+  else if (s.held && s.squeeze < 0.3) { s.held = false; releaseSquish(); }
 
   if (view) {
     const res = view.frame({ cx: s.cx, cy: s.cy, R: s.R, squeeze: s.squeeze, axis: s.axis, fingers: input.fingers, tap: !!pointer, dt: Math.min(elapsed, 0.2), video });
@@ -303,6 +307,33 @@ $('back').onclick = stop;
 $('ok').onclick = () => $('done').close();
 $('mute').onclick = () => { sound.on = !sound.on; $('mute').textContent = sound.on ? '🔊' : '🔇'; };
 setInterval(() => { if ($('done').open) $('rest').textContent = clock(timer.restLeft); }, 1000);
+
+function countTab() { document.querySelector('nav [data-tab=pick]').textContent = `${CATALOG.length} Squishy`; }
+countTab();
+
+// Pembaruan konten tanpa instal ulang (hanya data). Gagal/offline: diam saja.
+{
+  const cached = loadCached();
+  refreshContent(cached).then((next) => {
+    if (!next) return;
+    const before = CATALOG.length;
+    const id = selected.id;
+    applyContent(next);
+    selected = CATALOG.find((c) => c.id === id) || CATALOG[0];
+    countTab();
+    renderCatalog();
+    const added = CATALOG.length - before;
+    $('update').textContent = added > 0 ? `Konten diperbarui: ${added} squishy baru.` : 'Konten diperbarui.';
+    $('update').hidden = false;
+  });
+}
+
+$('aboutBtn').onclick = async () => {
+  $('ver').textContent = `v${__APP_VERSION__}`;
+  $('about').showModal();
+  try { $('licenses').textContent = await (await fetch(`${base}licenses.txt`)).text(); } catch { $('licenses').textContent = 'Tidak dapat memuat teks lisensi.'; }
+};
+$('aboutOk').onclick = () => $('about').close();
 
 renderCatalog();
 renderCustom();
