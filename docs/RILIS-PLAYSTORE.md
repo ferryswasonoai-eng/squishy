@@ -35,6 +35,7 @@ Perlu tindakan: pindai APK/AAB final di Play Console (pra-peluncuran otomatis) d
   - Tanpa iklan dan tanpa SDK analitik (sekarang memang tidak ada). Jangan menambah SDK pihak ketiga tanpa memeriksa persetujuannya untuk layanan anak.
   - Tidak meminta lokasi atau AD_ID. Periksa `AndroidManifest.xml` saat build rilis.
   - Kamera tercantum sebagai data sensitif dari anak di Families Policy. Belum terverifikasi apakah pemrosesan di perangkat tanpa penyimpanan/pengiriman bebas dari kewajiban pengungkapan; cek tautan definisi di halaman kebijakan, dan isi Data safety serta kebijakan privasi dengan jelas bahwa gambar kamera tidak disimpan atau dikirim.
+  - Kamera opsional dan mati secara bawaan (kotak centang di beranda); izin kamera baru diminta setelah dicentang lalu Mulai. Tanpa kamera, aplikasi dimainkan dengan sentuhan.
   - Tidak ada akun, chat, atau berbagi sosial (memenuhi kriteria 3+/7+ Permenkominfo, tanpa fitur percakapan daring).
   - Perlu kepatuhan hukum perlindungan data anak (UU PDP Indonesia, COPPA/GDPR bila dirilis di luar negeri); belum dikaji.
   - Kuesioner IARC diisi jujur; hasil rating harus konsisten dengan label 7+.
