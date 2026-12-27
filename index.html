@@ -78,9 +78,10 @@
   <dialog id="done">
     <h2>Waktunya istirahat!</h2>
     <p id="summary"></p>
-    <p>Tarik napas 4 hitungan, tahan 4, buang 4.</p>
-    <p>Bisa main lagi dalam <b id="rest"></b></p>
-    <button id="ok">OK</button>
+    <p>Ikuti napasnya: tarik 4 hitungan, tahan 4, buang 4. Ulangi 3 kali.</p>
+    <div id="breath" aria-hidden="true"></div>
+    <p id="breathText" role="status" aria-live="polite"></p>
+    <button id="ok" disabled>Lanjut</button>
   </dialog>
   <script type="module" src="./src/main.js"></script>
 </body>
