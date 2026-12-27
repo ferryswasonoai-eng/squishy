@@ -30,7 +30,14 @@ Perlu tindakan: pindai APK/AAB final di Play Console (pra-peluncuran otomatis) d
 ## 3. Checklist Play Console (perlu tindakan Ferry)
 - **Kebijakan privasi (URL publik)**: wajib karena memakai kamera; nyatakan semuanya diproses di perangkat.
 - **Data safety**: tidak ada data dikumpulkan/dibagikan (periksa ulang bila ditambah analitik).
-- **Target audience**: aplikasi berlabel "SEMUA UMUR". Jika anak-anak termasuk sasaran, berlaku **Families Policy** (batasan izin kamera, SDK, iklan). Putuskan: pilih audiens 13+ atau penuhi Families Policy.
+- **Target audience (keputusan Ferry, 27 Des 2026): usia 7+.** Label di aplikasi: "USIA 7+" (selaras kelompok 7+ di Permenkominfo 2/2024, Pasal 10). Pilihan kelompok usia di Play Console: 5 ke bawah, 6-8, 9-12, 13-15, 16-17, 18+ ([Play Console Help](https://support.google.com/googleplay/android-developer/answer/9867159)); tidak ada "7+", jadi centang **6-8, 9-12, 13-15, 16-17, 18+** (semua kelompok yang pantas) dan jangan centang "5 ke bawah". Karena ada kelompok yang mencakup anak, **Families Policy berlaku** ([Families Policy](https://support.google.com/googleplay/android-developer/answer/9893335)). Checklist:
+  - Deklarasi audiens di Play Console harus akurat; salah deklarasi bisa berujung penghapusan.
+  - Tanpa iklan dan tanpa SDK analitik (sekarang memang tidak ada). Jangan menambah SDK pihak ketiga tanpa memeriksa persetujuannya untuk layanan anak.
+  - Tidak meminta lokasi atau AD_ID. Periksa `AndroidManifest.xml` saat build rilis.
+  - Kamera tercantum sebagai data sensitif dari anak di Families Policy. Belum terverifikasi apakah pemrosesan di perangkat tanpa penyimpanan/pengiriman bebas dari kewajiban pengungkapan; cek tautan definisi di halaman kebijakan, dan isi Data safety serta kebijakan privasi dengan jelas bahwa gambar kamera tidak disimpan atau dikirim.
+  - Tidak ada akun, chat, atau berbagi sosial (memenuhi kriteria 3+/7+ Permenkominfo, tanpa fitur percakapan daring).
+  - Perlu kepatuhan hukum perlindungan data anak (UU PDP Indonesia, COPPA/GDPR bila dirilis di luar negeri); belum dikaji.
+  - Kuesioner IARC diisi jujur; hasil rating harus konsisten dengan label 7+.
 - Format **AAB** (bukan APK debug), tanda tangan rilis + Play App Signing, `versionCode` naik tiap rilis (sekarang 6, `versionName` 2.2). Keystore harus dari Ferry; jangan masuk repo.
 - Konten rating (IARC), ikon 512, feature graphic, screenshot, deskripsi, kategori.
 - Akun developer pribadi baru mungkin diwajibkan uji tertutup (jumlah penguji dan lama hari belum saya verifikasi; cek Play Console Help "app testing requirements").
