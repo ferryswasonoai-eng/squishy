@@ -206,6 +206,7 @@ async function start() {
   hud();
   requestAnimationFrame((t) => loop(s, t));
 
+  if (!$('useCam').checked) { $('hint').textContent = 'Sentuh dan tahan squishy untuk meremas.'; return; }
   $('hint').textContent = 'Menyiapkan kamera… sementara itu, sentuh dan tahan squishy.';
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
@@ -317,6 +318,9 @@ function loop(s, now) {
   requestAnimationFrame((t) => loop(s, t));
 }
 
+// Kamera opsional dan mati secara bawaan: izin kamera baru diminta saat pemain mencentangnya lalu mulai.
+$('useCam').checked = localStorage.getItem('squeeezzz.cam') === '1';
+$('useCam').onchange = () => localStorage.setItem('squeeezzz.cam', $('useCam').checked ? '1' : '0');
 $('start').onclick = start;
 $('back').onclick = stop;
 $('ok').onclick = () => { timer.resume(); $('done').close(); };
