@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createBody, stepBody, popLayout } from '../src/softbody.js';
 import { createSoft, deform } from '../src/deform3d.js';
 import { closure, readHands } from '../src/hand.js';
-import { createTimer, PLAY_MS, REST_MS, clock } from '../src/timer.js';
+import { createTimer, PLAY_MS, BREATH_MS, breathAt, clock } from '../src/timer.js';
 import { CATALOG, SHAPES } from '../src/catalog.js';
 
 const width = (b) => Math.max(...b.points.map((p) => p.x)) - Math.min(...b.points.map((p) => p.x));
@@ -50,17 +50,35 @@ test('tanpa tangan = null; dua tangan berdekatan = remasan', () => {
   assert.equal(readHands([at(0), at(120)], 100).squeeze, 1);
 });
 
-test('batas 10 menit bertahan saat dimuat ulang, reset setelah istirahat', () => {
+test('batas 10 menit bertahan saat dimuat ulang, istirahat berakhir hanya lewat Lanjut', () => {
   const data = {};
   const store = { getItem: (k) => data[k] ?? null, setItem: (k, v) => { data[k] = v; } };
-  let now = 1000;
-  createTimer(store, () => now).spend(60_000);
-  assert.equal(createTimer(store, () => now).left, PLAY_MS - 60_000);
-  assert.equal(createTimer(store, () => now).spend(PLAY_MS), 0);
-  assert.equal(createTimer(store, () => now).restLeft, REST_MS);
-  now += REST_MS;
-  assert.equal(createTimer(store, () => now).left, PLAY_MS);
+  createTimer(store).spend(60_000);
+  assert.equal(createTimer(store).left, PLAY_MS - 60_000);
+  assert.equal(createTimer(store).spend(PLAY_MS), 0);
+  assert.equal(createTimer(store).resting, true);
+  const t = createTimer(store); // dimuat ulang saat istirahat: tetap istirahat, tidak ada hitung mundur
+  assert.equal(t.resting, true);
+  assert.equal(t.spend(1000), 0);
+  t.resume();
+  assert.equal(createTimer(store).resting, false);
+  assert.equal(createTimer(store).left, PLAY_MS);
   assert.equal(clock(PLAY_MS), '10:00');
+});
+
+test('data lama dengan waktu habis dianggap istirahat', () => {
+  const store = { getItem: () => JSON.stringify({ left: 0, restUntil: 5 }), setItem() {} };
+  assert.equal(createTimer(store).resting, true);
+});
+
+test('panduan napas 4-4-4 selama 3 siklus lalu selesai', () => {
+  assert.equal(BREATH_MS, 36_000);
+  assert.deepEqual(breathAt(0), { label: 'Tarik napas', count: 1, done: false });
+  assert.deepEqual(breathAt(4000), { label: 'Tahan', count: 1, done: false });
+  assert.deepEqual(breathAt(11_999), { label: 'Buang napas', count: 4, done: false });
+  assert.deepEqual(breathAt(12_000), { label: 'Tarik napas', count: 1, done: false });
+  assert.equal(breathAt(BREATH_MS - 1).done, false);
+  assert.equal(breathAt(BREATH_MS).done, true);
 });
 
 test('setelah dilepas pulih perlahan: masih penyok di 2,5 dtk, utuh sebelum 6 dtk', () => {

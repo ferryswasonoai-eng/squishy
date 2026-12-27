@@ -6,7 +6,7 @@ import { CATALOG, SHAPES, FACES, DETAILS, COLORS } from './catalog.js';
 import { createBody, stepBody } from './softbody.js';
 import { drawBody } from './render.js';
 import { createTracker, readHands } from './hand.js';
-import { createTimer, clock } from './timer.js';
+import { createTimer, clock, breathAt } from './timer.js';
 import { squish, releaseSquish, preload, pop, sound } from './audio.js';
 import { createView3D } from './scene3d.js';
 import { drawGrip } from './grip.js';
@@ -188,7 +188,7 @@ stage.onpointermove = (e) => { if (pointer) pointer = { x: e.offsetX, y: e.offse
 stage.onpointerup = stage.onpointercancel = () => { pointer = null; };
 
 async function start() {
-  if (timer.restLeft) return finish();
+  if (timer.resting) return finish();
   const s = session = { count: 0, held: false, squeeze: 0, hands: null, last: 0, videoTime: -1 };
   s.look = tab === 'make' ? { ...custom } : selected;
   s.label = tab === 'make' ? $('label').value.trim() : '';
@@ -239,8 +239,23 @@ function finish() {
   const count = session?.count;
   if (session) stop();
   $('summary').textContent = count === undefined ? '' : `${count} remasan. Semoga lebih lega.`;
-  $('rest').textContent = clock(timer.restLeft);
-  if (!$('done').open) $('done').showModal();
+  if (!$('done').open) { $('done').showModal(); startBreath(); }
+}
+
+// Panduan napas: tombol Lanjut aktif setelah semua siklus selesai.
+let breathTimer = 0;
+function startBreath() {
+  clearInterval(breathTimer);
+  const t0 = performance.now();
+  $('ok').disabled = true;
+  const tick = () => {
+    const b = breathAt(performance.now() - t0);
+    $('breath').dataset.phase = b.done ? 'done' : b.label;
+    $('breathText').textContent = b.done ? 'Sudah tenang? Tekan Lanjut kalau siap.' : `${b.label} ${b.count}`;
+    if (b.done) { clearInterval(breathTimer); $('ok').disabled = false; }
+  };
+  tick();
+  breathTimer = setInterval(tick, 250);
 }
 
 function loop(s, now) {
@@ -304,9 +319,10 @@ function loop(s, now) {
 
 $('start').onclick = start;
 $('back').onclick = stop;
-$('ok').onclick = () => $('done').close();
+$('ok').onclick = () => { timer.resume(); $('done').close(); };
+$('done').addEventListener('cancel', (e) => { if ($('ok').disabled) e.preventDefault(); }); // Esc tidak melewati napas
+$('done').addEventListener('close', () => clearInterval(breathTimer));
 $('mute').onclick = () => { sound.on = !sound.on; $('mute').textContent = sound.on ? '🔊' : '🔇'; };
-setInterval(() => { if ($('done').open) $('rest').textContent = clock(timer.restLeft); }, 1000);
 
 function countTab() { document.querySelector('nav [data-tab=pick]').textContent = `${CATALOG.length} Squishy`; }
 countTab();
