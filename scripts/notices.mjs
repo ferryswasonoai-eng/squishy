@@ -8,7 +8,7 @@ const pkgs = [
   ['@capacitor/core', 'Capacitor Core', 'MIT'],
   ['@capacitor/android', 'Capacitor Android', 'MIT'],
 ];
-let out = `squiz — pemberitahuan pihak ketiga\nDibuat oleh Ferry Swasono. Tribute untuk adek Zia.\n\n`;
+let out = `squiz — pemberitahuan pihak ketiga\nDibuat oleh Ferry Swasono. A Small Tribute to my Family, my biggest support system.\n\n`;
 out += `Model pelacak tangan: MediaPipe Hand Landmarker (hand_landmarker.task), Google, Apache License 2.0 (model card: https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full).\n`;
 out += `Suara remas: "So slimy!" oleh freesound_community, Pixabay (Pixabay Content License, atribusi tidak diwajibkan): https://pixabay.com/sound-effects/film-special-effects-so-slimy-46602/\n`;
 out += `Visual, ikon, dan ilustrasi squishy: karya pemilik aplikasi.\n`;

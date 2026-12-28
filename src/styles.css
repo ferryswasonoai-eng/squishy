@@ -88,3 +88,9 @@ dialog::backdrop { background: rgba(60,50,120,.25); backdrop-filter: blur(6px); 
 #about h2 small { font-size: 14px; opacity: .7; }
 #about pre { font-size: 10px; text-align: left; white-space: pre-wrap; max-height: 40vh; overflow: auto; }
 #about button#aboutOk { margin-top: 10px; padding: 10px 16px; border-radius: 14px; background: #ffd23f; font-weight: 700; }
+
+#about .tribute { margin: 12px 0; padding: 14px 12px; border-radius: 20px; background: linear-gradient(135deg, rgba(255,241,168,.75), rgba(255,200,225,.7) 55%, rgba(190,225,255,.7)); border: 2px solid rgba(255,255,255,.8); box-shadow: var(--soft); }
+#about .tribute .hearts { font-size: 22px; letter-spacing: 4px; }
+#about .tribute h3 { margin: 6px 0 0; font-size: 19px; line-height: 1.2; }
+#about .tribute .sub { margin: 2px 0 8px; font-weight: 700; font-style: italic; color: #d6428a; }
+#about .tribute .id { margin: 0; font-size: 13px; }
