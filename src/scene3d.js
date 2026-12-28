@@ -31,6 +31,35 @@ function glassMaterial(color) {
   });
 }
 
+// Silikon pejal: opak, kilap lembut, sheen dan emissive tipis meniru cahaya yang tersebar di bawah kulit.
+function siliconeMaterial(color) {
+  const c = new THREE.Color(color);
+  return new THREE.MeshPhysicalMaterial({
+    vertexColors: true, roughness: 0.46, clearcoat: 0.6, clearcoatRoughness: 0.26,
+    sheen: 0.35, sheenRoughness: 0.5, sheenColor: c.clone().lerp(new THREE.Color('#ffffff'), 0.3),
+    specularIntensity: 0.8, envMapIntensity: 1.1,
+    emissive: c, emissiveIntensity: 0.04,
+  });
+}
+
+// Resin bening: hampir tanpa hamburan, warna hanya dari penyerapan di bagian tebal.
+function clearMaterial(color) {
+  return Object.assign(glassMaterial(color), {
+    transmission: 1, thickness: 1.2, ior: 1.5, attenuationDistance: 420,
+    roughness: 0.02, iridescence: 0, emissiveIntensity: 0.1,
+  });
+}
+
+// Tangkai dan daun apel dari resin bening seperti badannya.
+function clearPart(color) {
+  const m = clearMaterial(color);
+  m.vertexColors = false;
+  m.color.set(color).lerp(new THREE.Color('#ffffff'), 0.5);
+  m.thickness = 0.3;
+  m.attenuationDistance = 260;
+  return m;
+}
+
 function backdropTexture() {
   const c = Object.assign(document.createElement('canvas'), { width: 256, height: 512 });
   const g = c.getContext('2d');
@@ -191,6 +220,45 @@ export function createView3D(canvas) {
         top.add(holder);
         anchor(m, top, 0, 1, 0, -0.04, true);
       }
+    } else if (detail === 'calyx') { // kelopak stroberi: daun hijau pipih melingkar + tangkai
+      const green = solid('#2f9e3c', { roughness: 0.45, clearcoat: 0.4 });
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const l = ball(0.17, green, 1, 2.3, 0.2);
+        l.position.y = 0.2;
+        const holder = new THREE.Group();
+        holder.add(l);
+        holder.rotation.set(Math.sin(a) * 1.15, 0, -Math.cos(a) * 1.15);
+        const top = new THREE.Group();
+        top.add(holder);
+        anchor(m, top, 0, 1, 0, -0.04, true);
+      }
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.2, 10), green);
+      stem.position.y = 0.08;
+      const top = new THREE.Group();
+      top.add(stem);
+      anchor(m, top, 0, 1, 0, -0.02, true);
+    } else if (detail === 'stem') { // apel bening: tangkai melengkung + daun
+      const part = clearPart(look.color);
+      const curve = new THREE.CatmullRomCurve3([[0, 0, 0], [-0.03, 0.3, 0], [0.03, 0.5, 0], [0.12, 0.66, 0]].map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+      const top = new THREE.Group();
+      top.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.055, 10), part));
+      const leafMesh = ball(0.3, part, 1, 0.38, 0.1);
+      leafMesh.position.set(0.32, 0.42, 0);
+      leafMesh.rotation.z = 0.45;
+      top.add(leafMesh);
+      anchor(m, top, 0, 1, 0, -0.1, true);
+    } else if (detail === 'question') { // tanda tanya timbul di tutup kotak
+      const mat = solid(look.color, { roughness: 0.5, clearcoat: 0.5 });
+      const pts = [];
+      for (let k = 0; k <= 12; k++) { const t = 150 - (k / 12) * 230; pts.push([Math.cos((t * Math.PI) / 180) * 0.21, 0.12 + Math.sin((t * Math.PI) / 180) * 0.22]); }
+      pts.push([0, -0.12], [0, -0.2]);
+      const mark = new THREE.Group();
+      mark.add(stroke(pts, 0.07, mat));
+      const dot = ball(0.085, mat, 1, 1, 0.8);
+      dot.position.set(0, -0.36, 0);
+      mark.add(dot);
+      anchor(m, mark, 0, -0.18, 1, 0.01);
     } else if (detail === 'pit') {
       anchor(m, ball(0.34, solid('#7a4a26', { roughness: 0.3 }), 1, 1.05, 0.55), 0, -0.55, 0.85, -0.05);
     } else if (detail === 'beads') {
@@ -281,20 +349,21 @@ export function createView3D(canvas) {
     if (look.detail === 'popit') model = popit(look);
     else {
       const geometry = bodyGeometry(look);
-      const mesh = new THREE.Mesh(geometry, glassMaterial(look.color));
+      const material = look.material === 'silicone' ? siliconeMaterial(look.color) : look.material === 'clear' ? clearMaterial(look.color) : glassMaterial(look.color);
+      const mesh = new THREE.Mesh(geometry, material);
       const group = new THREE.Group();
       group.add(mesh);
       const soft = createSoft(Float32Array.from(geometry.attributes.position.array));
       if (look.id === 'gel-pink') { // susu-bening seperti benda aslinya
         Object.assign(mesh.material, { transmission: 0.86, roughness: 0.16, attenuationDistance: 240, emissiveIntensity: 0.24 });
       }
-      model = { group, mesh, soft, anchors: [], eyes: [], beads: null, gel: ['grape', 'pineapple', 'strawberry'].includes(look.shape) || look.detail === 'beads' };
+      model = { group, mesh, soft, anchors: [], eyes: [], beads: null, gel: !look.material && (['grape', 'pineapple', 'strawberry'].includes(look.shape) || look.detail === 'beads') };
       model.lobes = look.shape === 'gelball';
       if (look.photo) addPhoto(model, look.photo); // foto menggantikan wajah
       else addFace(model, look);
       addDetails(model, look);
       // Donat berlubang dan gel manik sudah punya isian sendiri.
-      if (look.id !== 'donut' && look.detail !== 'beads' && !['banana', 'carrot'].includes(look.shape)) addInclusions(model);
+      if (!look.material && look.id !== 'donut' && look.detail !== 'beads' && !['banana', 'carrot'].includes(look.shape)) addInclusions(model);
     }
     model.velocity = { x: 0, y: 0, px: null, py: null };
     scene.add(model.group);

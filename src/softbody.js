@@ -16,7 +16,7 @@ export function shapeRadius(shape, a) {
     case 'mochi': return superellipse(a, 1.18, 0.82, 2.3);
     case 'cube': return superellipse(a, 0.93, 0.93, 5);
     case 'block': return superellipse(a, 1.22, 0.74, 6);
-    case 'bread': return superellipse(a, 0.98, 0.95, 5) * (1 + 0.1 * (bump(a, UP - 0.62, 0.3) + bump(a, UP + 0.62, 0.3)));
+    case 'bread': return superellipse(a, 0.98, 0.95, 5) * (1 + 0.17 * (bump(a, UP - 0.7, 0.32) + bump(a, UP + 0.7, 0.32)));
     case 'gumdrop': return s > 0 ? superellipse(a, 1.02, 0.7, 4) : superellipse(a, 1.02, 1.14, 1.8);
     case 'peach': return 1 - 0.12 * bump(a, UP, 0.14) + 0.1 * bump(a, -UP, 0.22);
     case 'cat': return 0.95 + 0.38 * (bump(a, UP - 0.72, 0.17) + bump(a, UP + 0.72, 0.17));
@@ -26,6 +26,13 @@ export function shapeRadius(shape, a) {
     case 'gelball': return superellipse(a, 1.04, 0.98, 2) + 0.2 * bump(a, -UP + 0.55, 0.13);
     case 'grape': return (0.93 + 0.12 * Math.abs(Math.sin(5 * (a - UP)))) * superellipse(a, 0.98, 1.1, 2);
     case 'strawberry': return s > 0 ? superellipse(a, 0.98, 1.12, 1.6) : superellipse(a, 0.98, 0.82, 2.6);
+    case 'mango': { // buah lonjong miring, perut menggembung di kiri-bawah
+      const t = a + 0.28; // miring ±16°
+      return superellipse(t, 0.66, 1.1, 2.1) * (1 + 0.1 * bump(a, Math.PI * 0.78, 0.5) - 0.05 * bump(a, -0.15, 0.4));
+    }
+    case 'apple': return superellipse(a, 1.0, 1.0, 2.2) * (1 - 0.08 * bump(a, UP, 0.14) + 0.05 * bump(a, -UP, 0.3));
+    case 'puck': return superellipse(a, 1.05, 0.86, 4.5);
+    case 'cheese': return superellipse(a, 0.96, 0.96, 6);
     case 'pineapple': return superellipse(a, 0.86, 1.14, 2.4) * (1 + 0.03 * Math.cos(14 * a));
     case 'avocado': return s > 0 ? superellipse(a, 0.96, 0.98, 2) : superellipse(a, 0.96, 1.2, 1.6);
     case 'carrot': return s > 0 ? superellipse(a, 0.62, 1.3, 1.25) : superellipse(a, 0.62, 0.9, 2.8);

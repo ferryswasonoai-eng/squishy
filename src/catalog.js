@@ -1,5 +1,6 @@
 // Visual bawaan. Semua gambar digambar sendiri (bukan salinan produk merek).
-// [id, nama, bentuk, warna, detail, wajah]
+// [id, nama, bentuk, warna, detail, wajah, bahan]
+// bahan: kosong = gel kaca; 'silicone' = silikon pejal mengilap; 'clear' = resin bening.
 const rows = [
   // Ditiru dari rekaman gel milik pengguna.
   ['gel-pink', 'Gel Pink', 'gelball', '#ff4f9e', 'knot', 'none'],
@@ -9,9 +10,14 @@ const rows = [
   ['bao-pink', 'Bao Stroberi', 'dumpling', '#ff8fc7', 'pleats', 'happy'],
   ['bao-green', 'Bao Pandan', 'dumpling', '#8fdd63', 'pleats', 'happy'],
   ['bao-red', 'Bao Merah', 'dumpling', '#f2464b', 'pleats', 'happy'],
-  ['butter', 'Butter Stick', 'block', '#ffe27a', 'wrap', 'sleepy'],
-  ['bread', 'Roti Tawar', 'bread', '#f4c27a', 'crust', 'happy'],
-  ['cheese', 'Keju Bolong', 'block', '#ffc83d', 'holes', 'wink'],
+  // Squishy silikon/resin hiperrealistis (acuan: foto produk milik pengguna; bentuk dan warna digambar sendiri, tanpa merek/tulisan).
+  ['strawberry', 'Stroberi', 'strawberry', '#e3202f', 'calyx', 'none', 'silicone'],
+  ['mango', 'Mangga', 'mango', '#78a63a', 'mango', 'none', 'silicone'],
+  ['apple', 'Apel Bening', 'apple', '#ff8fb5', 'stem', 'none', 'clear'],
+  ['bread', 'Roti Tawar', 'bread', '#f6cf73', 'crust', 'none', 'silicone'],
+  ['mystery', 'Kotak Misteri', 'puck', '#efc57a', 'question', 'none', 'silicone'],
+  ['cheese', 'Keju Bolong', 'cheese', '#ffc931', 'holes', 'none', 'silicone'],
+  ['ball-clear', 'Bola Bening', 'round', '#3aa8ee', 'gloss', 'none', 'clear'],
   ['cube', 'Nice Cube', 'cube', '#5fd6d0', 'gloss', 'happy'],
   ['gumdrop', 'Gumdrop', 'gumdrop', '#ff7a45', 'sugar', 'wink'],
   ['mochi', 'Mochi', 'mochi', '#ffd9e6', 'powder', 'sleepy'],
@@ -25,7 +31,6 @@ const rows = [
   ['cloud', 'Awan', 'cloud', '#bfe3ff', 'gloss', 'sleepy'],
   // Terinspirasi video referensi "food fidgets".
   ['grape', 'Anggur Jeli', 'grape', '#8b3fd6', 'leaf', 'happy'],
-  ['strawberry', 'Stroberi Jeli', 'strawberry', '#ee2f45', 'seeds', 'happy'],
   ['pineapple', 'Nanas Jeli', 'pineapple', '#c9d92f', 'crown', 'wink'],
   ['orangegel', 'Gel Manik', 'round', '#ff9a1f', 'beads', 'none'],
   ['avocado', 'Alpukat', 'avocado', '#9ed65a', 'pit', 'happy'],
@@ -36,9 +41,9 @@ const rows = [
   ['pop-nanas', 'Pop-it Nanas', 'pineapplepop', '#ffd21f', 'popit', 'none'],
 ];
 
-export const CATALOG = rows.map(([id, name, shape, color, detail, face]) => ({ id, name, shape, color, detail, face }));
+export const CATALOG = rows.map(([id, name, shape, color, detail, face, material]) => ({ id, name, shape, color, detail, face, ...(material && { material }) }));
 
-export const SHAPES = ['dumpling', 'round', 'mochi', 'cube', 'block', 'bread', 'gumdrop', 'peach', 'cat', 'bear', 'star', 'cloud', 'grape', 'strawberry', 'pineapple', 'avocado', 'carrot', 'banana', 'gelball'];
+export const SHAPES = ['dumpling', 'round', 'mochi', 'cube', 'block', 'bread', 'gumdrop', 'peach', 'cat', 'bear', 'star', 'cloud', 'grape', 'strawberry', 'pineapple', 'avocado', 'carrot', 'banana', 'gelball', 'mango', 'apple', 'puck', 'cheese'];
 export const FACES = ['happy', 'wink', 'sleepy', 'wow', 'grumpy', 'smug'];
 export const DETAILS = ['pleats', 'gloss', 'sprinkles', 'holes', 'glasses', 'mustache', 'whisker', 'beads'];
 export const COLORS = ['#3f9df0', '#ff8fc7', '#8fdd63', '#b48be8', '#f2464b', '#ffc83d', '#fbf7ee', '#5fd6d0', '#ff7a45', '#9aa4b2'];

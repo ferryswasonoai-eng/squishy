@@ -21,7 +21,7 @@ let photoSrc = null; // gambar sumber (hanya di memori)
 const NAMES = {
   dumpling: 'Bakpao', round: 'Bulat', mochi: 'Mochi', cube: 'Kubus', block: 'Balok', bread: 'Roti', gumdrop: 'Permen', peach: 'Persik', cat: 'Kucing', bear: 'Beruang', star: 'Bintang', cloud: 'Awan',
   happy: 'Senyum', wink: 'Kedip', sleepy: 'Ngantuk', wow: 'Kaget', grumpy: 'Cemberut', smug: 'Sok tahu',
-  grape: 'Anggur', strawberry: 'Stroberi', pineapple: 'Nanas', avocado: 'Alpukat', carrot: 'Wortel', banana: 'Pisang', beads: 'Isi manik',
+  grape: 'Anggur', strawberry: 'Stroberi', pineapple: 'Nanas', avocado: 'Alpukat', carrot: 'Wortel', banana: 'Pisang', beads: 'Isi manik', mango: 'Mangga', apple: 'Apel', puck: 'Kotak bulat', cheese: 'Keju',
   pleats: 'Lipatan bakpao', gloss: 'Mengilap', sprinkles: 'Meses', holes: 'Bolong', glasses: 'Kacamata', mustache: 'Kumis', whisker: 'Kumis kucing',
 };
 applyContent(loadCached()); // konten tambahan dari pembaruan sebelumnya (data saja)
