@@ -1,6 +1,8 @@
 name: Build AAB
 on:
   workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/aab.yml", "android/app/build.gradle"]
 jobs:
   aab:
     runs-on: ubuntu-latest
