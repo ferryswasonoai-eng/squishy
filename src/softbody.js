@@ -25,7 +25,7 @@ export function shapeRadius(shape, a) {
     case 'cloud': return superellipse(a, 1.15, 0.85, 2) * (1 + 0.09 * Math.abs(Math.sin(4 * a)) - 0.04);
     case 'gelball': return superellipse(a, 1.04, 0.98, 2) + 0.2 * bump(a, -UP + 0.55, 0.13);
     case 'grape': return (0.93 + 0.12 * Math.abs(Math.sin(5 * (a - UP)))) * superellipse(a, 0.98, 1.1, 2);
-    case 'strawberry': return s > 0 ? superellipse(a, 0.98, 1.12, 1.6) : superellipse(a, 0.98, 0.82, 2.6);
+    case 'strawberry': return s > 0 ? superellipse(a, 0.96, 1.1, 2) : superellipse(a, 0.96, 0.86, 2.6);
     case 'mango': { // buah lonjong miring, perut menggembung di kiri-bawah
       const t = a + 0.28; // miring ±16°
       return superellipse(t, 0.66, 1.1, 2.1) * (1 + 0.1 * bump(a, Math.PI * 0.78, 0.5) - 0.05 * bump(a, -0.15, 0.4));

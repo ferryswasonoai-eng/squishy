@@ -46,6 +46,15 @@ function cheeseHoles(n) {
   return cut;
 }
 
+// Lekukan biji stroberi: kisi oval bergeser tiap baris; mengembalikan {dim: kedalaman lekuk 0..1, seed: tonjolan biji 0..1}.
+function berry(n) {
+  const rows = 3, cols = 9, y = n.y * rows, row = Math.round(y);
+  const u = (Math.atan2(n.x, n.z) / (Math.PI * 2)) * cols + 0.5 * (row & 1);
+  const d = Math.hypot((u - Math.round(u)) * 0.65, (y - row) * 0.67);
+  const top = 1 - smooth(0.8, 0.93, n.y); // tidak ada lekukan di bawah kelopak
+  return { dim: (1 - smooth(0.14, 0.26, d)) * top, seed: (1 - smooth(0.02, 0.13, d)) * top };
+}
+
 function radius(shape, n) {
   // Garis luar 2D (bidang xy) dipakai juga untuk 3D agar serupa dengan thumbnail.
   const planar = Math.hypot(n.x, n.y);
@@ -57,7 +66,7 @@ function radius(shape, n) {
   if (shape === 'grape') r = grapeRadius(n);
   else if (shape === 'dumpling') r *= 1 + 0.075 * smooth(0.45, 0.9, n.y) * (1 - smooth(0.96, 1, n.y)) * Math.cos(11 * az + n.y * 5) + 0.1 * smooth(0.94, 1, n.y);
   else if (shape === 'pineapple') r *= 1 + 0.045 * Math.abs(Math.sin(5 * az + 7 * n.y) * Math.sin(5 * az - 7 * n.y));
-  else if (shape === 'strawberry') r *= 1 - 0.05 * Math.max(0, Math.sin(8 * az) * Math.sin(13 * n.y)) ** 2 * (1 - smooth(0.82, 0.96, n.y));
+  else if (shape === 'strawberry') { const b = berry(n); r *= 1 - 0.06 * b.dim + 0.012 * b.seed; }
   else if (shape === 'cheese') r *= 1 - cheeseHoles(n);
   else if (shape === 'puck') r *= 1 - 0.035 * Math.exp(-(((n.y + 0.08) / 0.05) ** 2)) + 0.02 * smooth(0.5, 0.9, n.y) * Math.cos(9 * az) * Math.cos(9 * n.x * 2);
   return r;
@@ -92,10 +101,12 @@ export function bodyGeometry(look) {
   const tint = main.clone().lerp(new THREE.Color('#ffffff'), look.material === 'clear' ? 0.5 : 0.18); // lebih bening
   const solid = look.material === 'silicone'; // silikon pejal: warna asli, tanpa pemutih
   const crust = new THREE.Color('#e8761c'), dough = new THREE.Color('#e8b15c');
-  const hole = main.clone().multiplyScalar(0.6), blush = new THREE.Color('#e6b33a'), shadeLow = new THREE.Color('#5a8a2c');
+  const nv = new THREE.Vector3();
+  const deep = main.clone().multiplyScalar(0.62), hole = main.clone().multiplyScalar(0.6), blush = new THREE.Color('#e6b33a'), shadeLow = new THREE.Color('#5a8a2c');
   for (let i = 0; i < p.count; i++) {
     let c = solid ? main : tint;
     // Kulit roti: oranye di atas, memudar ke krem di sisi.
+    if (look.shape === 'strawberry') c = main.clone().lerp(deep, 0.55 * berry(nv.fromBufferAttribute(p, i).normalize()).dim);
     if (look.detail === 'crust') c = main.clone().lerp(crust, smooth(0.05, 0.5, p.getY(i)));
     if (look.detail === 'mango') c = main.clone().lerp(blush, 0.22 * smooth(0.1, -0.9, p.getY(i))).lerp(shadeLow, 0.35 * smooth(0.2, 0.9, p.getY(i)));
     if (look.shape === 'cheese' && holeAmt) c = main.clone().lerp(hole, smooth(0.01, 0.12, holeAmt[i])); // dasar lubang lebih gelap

@@ -36,7 +36,7 @@ function siliconeMaterial(color) {
   const c = new THREE.Color(color);
   return new THREE.MeshPhysicalMaterial({
     vertexColors: true, roughness: 0.46, clearcoat: 0.6, clearcoatRoughness: 0.26,
-    sheen: 0.35, sheenRoughness: 0.5, sheenColor: c.clone().lerp(new THREE.Color('#ffffff'), 0.3),
+    sheen: 0.2, sheenRoughness: 0.5, sheenColor: c.clone().lerp(new THREE.Color('#ffffff'), 0.15),
     specularIntensity: 0.8, envMapIntensity: 1.1,
     emissive: c, emissiveIntensity: 0.04,
   });
@@ -222,19 +222,19 @@ export function createView3D(canvas) {
       }
     } else if (detail === 'calyx') { // kelopak stroberi: daun hijau pipih melingkar + tangkai
       const green = solid('#2f9e3c', { roughness: 0.45, clearcoat: 0.4 });
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        const l = ball(0.17, green, 1, 2.3, 0.2);
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + 0.3;
+        const l = ball(0.17, green, 1.5, 2.1, 0.13);
         l.position.y = 0.2;
         const holder = new THREE.Group();
         holder.add(l);
-        holder.rotation.set(Math.sin(a) * 1.15, 0, -Math.cos(a) * 1.15);
+        holder.rotation.set(Math.sin(a) * 1.0, 0, -Math.cos(a) * 1.0);
         const top = new THREE.Group();
         top.add(holder);
         anchor(m, top, 0, 1, 0, -0.04, true);
       }
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.2, 10), green);
-      stem.position.y = 0.08;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.16, 10), green);
+      stem.position.y = 0.1;
       const top = new THREE.Group();
       top.add(stem);
       anchor(m, top, 0, 1, 0, -0.02, true);

@@ -11,7 +11,7 @@ const rows = [
   ['bao-green', 'Bao Pandan', 'dumpling', '#8fdd63', 'pleats', 'happy'],
   ['bao-red', 'Bao Merah', 'dumpling', '#f2464b', 'pleats', 'happy'],
   // Squishy silikon/resin hiperrealistis (acuan: foto produk milik pengguna; bentuk dan warna digambar sendiri, tanpa merek/tulisan).
-  ['strawberry', 'Stroberi', 'strawberry', '#e3202f', 'calyx', 'none', 'silicone'],
+  ['strawberry', 'Stroberi', 'strawberry', '#e01420', 'calyx', 'none', 'silicone'],
   ['mango', 'Mangga', 'mango', '#78a63a', 'mango', 'none', 'silicone'],
   ['apple', 'Apel Bening', 'apple', '#ff8fb5', 'stem', 'none', 'clear'],
   ['bread', 'Roti Tawar', 'bread', '#f6cf73', 'crust', 'none', 'silicone'],
