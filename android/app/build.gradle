@@ -16,8 +16,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            // Diisi lewat env (GitHub Secrets); tanpa env, AAB tidak ditandatangani. Keystore jangan masuk repo.
+            if (System.getenv("SQUIZ_KEYSTORE_PATH")) {
+                storeFile file(System.getenv("SQUIZ_KEYSTORE_PATH"))
+                storePassword System.getenv("SQUIZ_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("SQUIZ_KEY_ALIAS")
+                keyPassword System.getenv("SQUIZ_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv("SQUIZ_KEYSTORE_PATH")) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
