@@ -49,8 +49,11 @@ export function drawBody(g, body, look, squeeze = 0, label = '', backdrop = null
   backdrop?.(g);
   // Jeli tembus pandang: tengah bening, tepi pekat.
   outline();
-  g.fillStyle = radial(cx - w * 0.2, cy - h * 0.3, u * 0.05, Math.max(w, h) * 1.3,
-    [[0, alpha(look.color, 0.6, 0.5)], [0.55, alpha(look.color, 0.82)], [1, alpha(look.color, 0.96, -0.15)]]);
+  const solid = look.material === 'silicone'; // silikon pejal: opak, bayangan di tepi
+  g.fillStyle = solid
+    ? radial(cx - w * 0.25, cy - h * 0.35, u * 0.05, Math.max(w, h) * 1.35, [[0, shade(look.color, 0.22)], [0.5, shade(look.color, 0)], [1, shade(look.color, -0.14)]])
+    : radial(cx - w * 0.2, cy - h * 0.3, u * 0.05, Math.max(w, h) * 1.3,
+      [[0, alpha(look.color, 0.6, 0.5)], [0.55, alpha(look.color, 0.82)], [1, alpha(look.color, 0.96, -0.15)]]);
   g.fill();
   // Pantulan cahaya dari bawah memberi kesan lunak.
   g.fillStyle = radial(cx + w * 0.15, cy + h * 0.75, 0, u * 0.9, [[0, 'rgba(255,255,255,.45)'], [1, 'rgba(255,255,255,0)']]);
@@ -114,14 +117,33 @@ function details(g, { detail, color }, w, h, u) { // arguments[4] = bentuk
       g.strokeStyle = palette[i % palette.length];
       line(g, [[x * w, y * h], [x * w + u * 0.03, y * h + u * 0.02], [x * w + u * (detail === 'sprinkles' ? 0.09 : 0.01), y * h + u * 0.04]]);
     });
-  } else if (detail === 'wrap') {
-    g.fillStyle = 'rgba(63,157,240,.85)';
-    g.fillRect(w * 0.45, -h, w * 0.35, h * 2);
-  } else if (detail === 'crust') {
-    g.lineWidth = u * 0.2;
-    g.strokeStyle = shade(color, -0.3);
-    ellipse(g, 0, 0, w * 1.02, h * 1.02);
+  } else if (detail === 'crust') { // kulit atas oranye memudar ke krem
+    const f = g.createLinearGradient(0, -h, 0, h * 0.2);
+    f.addColorStop(0, '#e8761c');
+    f.addColorStop(0.55, 'rgba(232,118,28,.85)');
+    f.addColorStop(1, 'rgba(232,118,28,0)');
+    g.fillStyle = f;
+    g.fillRect(-w, -h, w * 2, h * 1.3);
+  } else if (detail === 'calyx') {
+    g.fillStyle = '#2f9e3c';
+    for (const a of [-1.1, -0.55, 0, 0.55, 1.1]) { ellipse(g, a * w * 0.3, -h * 0.84 + Math.abs(a) * u * 0.06, u * 0.2, u * 0.075, a * 0.5); g.fill(); }
+  } else if (detail === 'stem') {
+    g.strokeStyle = 'rgba(255,255,255,.7)';
+    g.lineWidth = u * 0.07;
+    line(g, [[0, -h * 0.85], [-u * 0.02, -h * 1.1], [u * 0.08, -h * 1.28]]);
+    g.fillStyle = 'rgba(255,255,255,.55)';
+    ellipse(g, w * 0.3, -h * 1.12, u * 0.24, u * 0.08, -0.5);
+    g.fill();
+  } else if (detail === 'question') {
+    g.strokeStyle = shade(color, 0.3);
+    g.lineWidth = u * 0.13;
+    g.beginPath();
+    g.arc(0, -h * 0.12, u * 0.22, Math.PI * 1.15, Math.PI * 2.4);
+    g.lineTo(0, h * 0.2);
     g.stroke();
+    g.fillStyle = shade(color, 0.3);
+    ellipse(g, 0, h * 0.42, u * 0.075, u * 0.075);
+    g.fill();
   } else if (detail === 'knot') {
     g.fillStyle = shade(color, 0.25);
     for (const [x, y] of [[-0.5, 0.78], [-0.36, 0.84], [-0.56, 0.62]]) { ellipse(g, x * w, y * h, u * 0.11, u * 0.11); g.fill(); }

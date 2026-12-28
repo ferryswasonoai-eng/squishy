@@ -23,7 +23,7 @@ Perlu tindakan: pindai APK/AAB final di Play Console (pra-peluncuran otomatis) d
 | Suara remas "So slimy!" (freesound_community, Pixabay) | [Pixabay Content License](https://pixabay.com/service/license-summary/): tanpa atribusi, boleh dimodifikasi; dilarang dijual/didistribusikan tersendiri dalam bentuk yang sama, dan dilarang dipakai sebagai bagian merek dagang | Boleh dipakai di dalam app (sudah diolah). Teks lisensi ringkasan tidak menyebut "komersial" secara eksplisit; hanya Terms of Service yang mengikat. **Tolong simpan bukti unduhan (halaman Pixabay) dan baca ToS lengkap.** |
 | Ikon, ilustrasi, bentuk squishy | Karya sendiri (README: "digambar sendiri"; ikon bukan bawaan Capacitor) | Aman dari pihak ketiga. Bila dibuat dengan bantuan AI, status hak cipta berbeda antar yurisdiksi: simpan bukti proses pembuatan |
 | "Gel Pink" | "Ditiru dari rekaman milik pengguna" (komentar di `catalog.js`) | **Risiko trade dress/merek** bila meniru produk nyata. Pastikan hanya terinspirasi, bukan salinan |
-| Nama katalog ("Nice Cube", "Globble"/id `globble`, "Pop-it ...", "Butter Stick") | Belum diverifikasi apakah merek terdaftar | **Perlu dicek di PDKI (pdki.dgip.go.id) / USPTO**; aman: ganti ke nama generik Indonesia |
+| Nama katalog ("Nice Cube", "Globble"/id `globble`, "Pop-it ...") | Belum diverifikasi apakah merek terdaftar | **Perlu dicek di PDKI (pdki.dgip.go.id) / USPTO**; aman: ganti ke nama generik Indonesia |
 | Nama "squiz" | Belum diverifikasi | Cek PDKI dan Play Store untuk bentrok nama |
 | Foto pengguna | Milik pengguna | Tambahkan ketentuan: pengguna hanya memakai foto yang berhak mereka pakai |
 

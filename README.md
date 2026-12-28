@@ -2,7 +2,7 @@
 
 Squishy virtual yang diremas dengan gerakan tangan di depan kamera. Web app (PWA) yang bisa dipasang di Android.
 
-- 31 visual bawaan, model 3D berbahan kaca saat dimainkan (thumbnail tetap 2D), termasuk pop-it + pembuat squishy sendiri (bentuk, warna, wajah, hiasan, nama samaran)
+- 34 visual bawaan, model 3D saat dimainkan (thumbnail tetap 2D): gel kaca, silikon pejal (stroberi, mangga, roti, keju, kotak misteri), dan resin bening (apel, bola), termasuk pop-it + pembuat squishy sendiri (bentuk, warna, wajah, hiasan, nama samaran)
 - Pelacakan 1–2 tangan dengan MediaPipe Hand Landmarker, diproses di perangkat
 - Cadangan sentuh/mouse bila kamera tidak tersedia
 - Untuk usia 7+ (label di beranda dan Tentang; lihat `docs/RILIS-PLAYSTORE.md` untuk syarat Families Policy)
