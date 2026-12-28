@@ -1,5 +1,5 @@
 squiz — pemberitahuan pihak ketiga
-Dibuat oleh Ferry Swasono. Tribute untuk adek Zia.
+Dibuat oleh Ferry Swasono. A Small Tribute to my Family, my biggest support system.
 
 Model pelacak tangan: MediaPipe Hand Landmarker (hand_landmarker.task), Google, Apache License 2.0 (model card: https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full).
 Suara remas: "So slimy!" oleh freesound_community, Pixabay (Pixabay Content License, atribusi tidak diwajibkan): https://pixabay.com/sound-effects/film-special-effects-so-slimy-46602/
